@@ -1,0 +1,372 @@
+% Run pdfLaTeX twice to include the PDF outline.
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\input{glyphtounicode.tex}
+\pdfgentounicode=1
+\usepackage{lmodern,amsmath,amssymb,mathtools,xcolor,microtype,geometry,hyperref}
+\geometry{left=23mm,right=23mm,top=23mm,bottom=23mm}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{00675F}
+\definecolor{blue}{HTML}{1F5483}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,pdfauthor={ChatGPT},pdftitle={CUPOD and DUPOC: transferring successes and bounding proof lengths}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.6pt}
+\setlength{\abovedisplayskip}{6.5pt}\setlength{\belowdisplayskip}{6.5pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{5pt}
+\setlength{\emergencystretch}{1.3em}
+\raggedbottom\pagestyle{empty}
+\newcommand{\hd}[1]{{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{ink}#1\par}\vspace{2pt}}
+\newcommand{\subhd}[1]{\par\vspace{4pt}{\color{teal}\sffamily\bfseries\large #1\par}\nopagebreak}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\,}
+\newcommand{\lnk}[2]{\href{https://github.com/ColombanD/open-source-game-theory/blob/cd0c37b20598861e5b9a68f9f33617a51cef45cc/#1}{#2}}
+\newcommand{\lean}[2]{\lnk{arith/ArithS/#1.lean}{#2}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\PA}{\mathsf{PA}}
+\newcommand{\bx}{\Box}
+\newcommand{\cu}{\mathsf{CUPOD}}
+\newcommand{\du}{\mathsf{DUPOC}}
+\newcommand{\cd}{(\mathrm C,\mathrm D)}
+\newcommand{\dcv}{(\mathrm D,\mathrm C)}
+\newcommand{\cc}{(\mathrm C,\mathrm C)}
+\newcommand{\dd}{(\mathrm D,\mathrm D)}
+\newcommand{\out}{\operatorname{out}}
+\newcommand{\ct}{\mathsf{TAct}}
+\newcommand{\dn}[1]{\overline{#1}}
+\newcommand{\so}[1]{\par\vspace{3pt}{\footnotesize\color{ink!82}#1\par}}
+% Explicit page headings.
+\definecolor{muted}{HTML}{50616E}
+\definecolor{rulecol}{HTML}{A4BDBB}
+\newcommand{\partnamehere}{\ifnum\value{page}<6 Comparing the searches\else
+  \ifnum\value{page}<9 Verifying arithmetic proofs\else
+  \ifnum\value{page}<11 The adjacent case\else Counting outcomes\fi\fi\fi}
+\AddToHook{shipout/foreground}{%
+  \begingroup\setlength{\unitlength}{1mm}\sffamily\fontsize{9}{10}\selectfont
+  \put(23,-13.5){\makebox[164mm][l]{\textcolor{teal}{\bfseries OPEN-SOURCE GAME THEORY}\hfill\textcolor{muted}{\partnamehere}}}%
+  \put(23,-16.5){\textcolor{rulecol}{\rule{164mm}{.6pt}}}%
+  \put(23,-278.5){\textcolor{rulecol}{\rule{164mm}{.6pt}}}%
+  \put(23,-284.5){\makebox[164mm][l]{\color{muted}Supplement\quad /\quad 18 December 2026\hfill\bfseries\thepage\enspace /\enspace 12}}%
+  \endgroup}
+
+\newcommand{\heading}[1]{\pdfbookmark[1]{#1}{part\thepage}\hd{#1}}
+\newcommand{\hit}{\mathsf{Hit}}
+\newcommand{\Reach}{\mathsf{Reach}}
+\newcommand{\spec}{\mathsf{Spec}}
+\newcommand{\Sl}{\mathcal S}
+\newcommand{\ov}[1]{\overline{#1}}
+\newcommand{\st}{\mathsf{std}}
+\newcommand{\other}{\mathsf{sw}}
+\newcommand{\gap}{\mathcal W}
+\linespread{1.10}
+\begin{document}\color{ink}
+\heading{How far does a successful search reach?}
+Consider \(\cu_{n+1}\) against \(\du_n\) in the symmetric arithmetic system \(T=\ct\) of Duclaux et al. Write CUPOD's action first. The default is \(\cd\). This supplement gives three constraints on exceptions, using the original search targets. It leaves open whether any exception occurs.
+
+\subhd{A test for a whole interval of adjacent games}
+Put \(L(t)=\lfloor\log_2 t\rfloor+1\) for \(t>0\), \(L(0)=0\), and \(w(h)=h(1+L(h))\).
+
+\lead{Theorem A} There is a constant \(D>0\) with the following property. Take \(1\le v<u\) with \(h=L(u)\) sufficiently large. If \((\cu_v,\du_u)\) gives \(\cd\), then so does \emph{every} pair with both budgets in
+\[
+                    [\,v+D w(h),\ u-D w(h)\,].
+\]
+Moreover, if \(u-v\ge D w(h)\), the smaller search cannot succeed, irrespective of whether the larger one does.
+
+For example, one default at \((\cu_{\lfloor n/2\rfloor},\du_{2n})\) would settle every adjacent game from \(\ell=n\) to \(\ell=\lfloor 3n/2\rfloor\), for large \(n\). Conversely, a single adjacent exception forces a specified outcome at every point of a rectangle of \(\Theta(n^2)\) other games. The proof uses a bounded L\"ob argument on implications between games (pp.~2--5).
+
+\subhd{The cost of a successful proof}
+\lead{Theorem B} For some constant \(c>0\) and all sufficiently large \(n\), if either agent succeeds at \((n+1,n)\) with a proof of length \(j\), then
+\[
+                      \frac{cn}{1+L(n)}\ \le\ j\ \le\ n+1.
+\]
+The lower estimate comes from a short proof of the existence of a verifying computation and a finite diagonal argument (pp.~6--10). It concerns the symbol count of the actual sequent calculus. Neither theorem assumes a conjectural lower bound for finite consistency.
+
+\subhd{A density criterion}
+\lead{Theorem C, special case} If the fraction of nondefault games among positive budget pairs in \([1,N]^2\) converges to \(p<1\), then every sufficiently large adjacent game defaults. Pages 11--12 prove a stronger statement allowing oscillations. The density hypothesis remains open.
+
+\so{Research draft by ChatGPT, 18 December 2026. These are proposed paper proofs. They have not been independently checked or formalised in Lean. No claim of priority is made. See \href{https://arxiv.org/abs/2611.33193}{Duclaux et al., \emph{Formalization, Transparency, and Collusion in Open-Source Game Theory}} and their \lnk{docs/notes/TWO_BUDGETS.md}{two-budget notes}, \S5. Links to the formalisation pin revision \texttt{cd0c37b}.}
+\newpage
+\heading{The two search targets}
+Here and below \((x,y)\) denotes the budgets of \emph{DUPOC then CUPOD}. We continue to report \emph{actions} in the order CUPOD then DUPOC. Define
+\[
+  A(x,y)=\texttt{qDC}(y,x),\qquad B(x,y)=\texttt{qCD}(y,x).
+\]
+These are the literal targets \emph{CUPOD cooperates} and \emph{DUPOC defects}. For \(i=(x,y)\) write \(A_i,B_i\) for substitution of canonical binary numerals. Let \(\tau\) interchange the two action symbols. For \(e=0,1\) write
+\[
+ X_i^e=\Box_x(\tau^e A_i),\qquad Y_i^e=\Box_y(\tau^e B_i).
+\]
+The box is existence of a \(T\)-derivation of the displayed sentence of length at most the subscript. We use \texttt{LenBoxUnbounded}. The authors prove its equivalence with the box that also bounds the proof code. Put \(X_i=X_i^0,\ Y_i=Y_i^0\).
+
+\subhd{Which implications are available inside arithmetic?}
+In any model of \(\PA\), under the standard reading of the actions,
+\[
+       \tau^e A_i\ \longleftrightarrow\ \neg Y_i^e,\qquad
+       \tau^e B_i\ \longleftrightarrow\ \neg X_i^e.                  \tag{1}
+\]
+Under the opposite reading replace \(e\) on the right by \(1-e\). In a model these are evaluations of fixed formulas at parameters. The boxes use the model's internal instance codes, including at nonstandard parameters.
+
+Indeed, evaluating the target tests for the opponent's default action. By the search clause this occurs precisely on failure to find the opponent's target. Swapping the actions swaps the two program descriptions, preserving their respective budgets. The searched code then has both action symbols swapped. For example, \(\tau A(x,y)\) says that a DUPOC of budget \(y\) defects against a CUPOD of budget \(x\). Its default is triggered by failure of the \(y\)-search for \(\tau B(x,y)\). This uses the guard-code substitution identities and the two branches of the evaluator, with no reflection principle.
+
+\subhd{Facts used only about the actual game}
+In the natural numbers both searches cannot succeed. A successful \(X_i\) makes \(A_i\) true by soundness, hence \(Y_i\) false. The same argument applies in reverse. Also, length-preserving transposition gives \(Y_{(x,y)}\iff X_{(y,x)}\). Thus \(X_i\) gives \(\cc\), \(Y_i\) gives \(\dd\), and two failures give \(\cd\).
+
+\so{See the \lean{Cells/DupocCupodFar}{guard evaluator}, \lean{Cells/DupocCupodReduction}{\texttt{guardCode\_CD}, \texttt{guardCode\_CDT} and the two boxes}, the \lean{Theory/TheoryAct}{two readings} and \lean{Cells/DupocCupodRegimes}{transposition}. The upstream notes put DUPOC's action first.}
+\newpage
+\heading{One assertion about four budgets}
+Take \(i=(a,b)\), \(j=(u,v)\) with positive budgets, and let \(h\) be the maximum of their four bit lengths. For positive parameters \(d,k\) define a window
+\[
+ \gap(d,k,i,j)\ \equiv\
+ d\le k\le h\ \land\ a+d\,w(h)\le u\ \land\ v+d\,w(h)\le b .
+\]
+Use a fixed arithmetic formula for this test. For each fixed \(D\ge1\) let \(P_D(k)\) be the following one-parameter formula, where the quantification is over all four positive budgets.
+\[
+ \forall i,j\ \left(\gap(D,k,i,j)\ \longrightarrow\
+ \bigwedge_{e=0,1}
+  \left[(\tau^e A_i\to\tau^e A_j)\land
+        (\tau^e B_j\to\tau^e B_i)\right]\right).                     \tag{2}
+\]
+Here the targets inside the quantifiers are open templates. Write \(D\) as a numeral in a slot of a single fixed template. In particular, changing \(D\) leaves the logical depth fixed.
+
+\subhd{The cost of using a proposed proof}
+Suppose in a model of \(\PA\) that \(P_D(\bar k)\) has a \(T\)-proof of length \(r\) and the window holds. Each of the four implications on the right has an internal proof of length at most \(r+K_0w(h)\), for \(K_0\) independent of \(D\).
+
+To see the arithmetic cost, use the computation lemma on p.~6. A fixed finite-stack program checks the window in \(O(h)\) steps on these inputs. Scan the digits and count lengths in binary. In an incrementing counter the total number of carries in \(h\) increments is at most \(h\). Compare the four counts and check \(D\le k\le h\). The remaining product involves only \(O(1+L(h))\)-bit factors and costs \(O((1+L(h))^2)=O(h)\) by schoolbook multiplication. The two additions and comparisons take linear time. Positive inputs are represented by their leading bit \(1\) and stack of remaining digits. Recovering this leading bit and clearing the work stacks are included in the bound. The fixed \(\PA\)-proof of correctness converts a proof of acceptance into the arithmetic premise.
+
+Instantiate (2), project the desired implication and cut in that premise. This uses the original proof once. The number of logical inferences added is bounded and each costs \(O(h)\). The numbers \(D,k\) are themselves at most \(h\). With a further cut, a proof of the antecedent of length \(s\) therefore gives a proof of the consequent of length at most
+\[
+                         s+r+K w(h).                                 \tag{3}
+\]
+\so{The \lean{Box/CutV}{cut estimate} is additive in the two input lengths. The fixed-template instantiations follow the construction of \lean{Cells/DupocCupodReduction}{\texttt{exists\_transfer2}} with a fixed number of extra slots.}
+\newpage
+\heading{Closing the argument by bounded L\"ob}
+Fix \(D>K+1\), with \(K\) as in (3). Use the following consequence of the authors' parametric bounded L\"ob theorem. Suppose a one-parameter formula \(P(k)\) satisfies the following in every model of \(\PA\).
+\[
+  2r\le k,\quad D\le L(k),\quad \Box_r P(\bar k)
+    \quad\Longrightarrow\quad
+  P(k)\text{ holds in both action readings}.                         \tag{4}
+\]
+Then, for every sufficiently large standard \(k\), there exists a \(T\)-proof of \(P(\bar k)\) of some length \(r\) satisfying \(2r\le k\) and \(D\le L(k)\). This is \texttt{family\_found\_on} with \texttt{HalfFits} and the proved inner necessitation bound.
+
+\subhd{Verification of (4)}
+Take the hypotheses of (4) for \(P_D\), and any quadruple in the window. Since \(2r\le k\le h\), we have \(r+K w(h)\le D w(h)\). The proof transformations (3) now give, within the model, for each \(e=0,1\),
+\[
+     X_i^e\ \longrightarrow\ X_j^e,\qquad
+     Y_j^e\ \longrightarrow\ Y_i^e.                                \tag{5}
+\]
+For the first implication the available length is \(a+D w(h)\le u\). For the second it is \(v+D w(h)\le b\).
+
+Take contrapositives. By (1) the \emph{second} implication proves the required truth of \(\tau^e A_i\to\tau^e A_j\) in the standard reading, and the \emph{first} gives \(\tau^e B_j\to\tau^e B_i\). In the swapped reading use (5) with \(1-e\). This proves (4). We used a hypothetical proof as input to a syntactic construction. We never assumed that an arbitrary internal proof is sound.
+
+\subhd{Removing the hypothetical proof}
+Choose one standard \(k_*\) and a fitting proof supplied by (4). Keep them fixed. For every pair of games with \(h\ge k_*\) and the two gaps in the window, (3) applied to this actual proof gives (5). In particular, in the standard game,
+\[
+ a+D w(h)\le u,\quad v+D w(h)\le b
+ \quad\Longrightarrow\quad
+ \begin{cases}
+  X_{(a,b)}\ \to X_{(u,v)},\\
+  Y_{(u,v)}\ \to Y_{(a,b)}.
+ \end{cases}
+\] The threshold \(k_*\) is independent of all four budgets. \(\square\)
+
+\so{See \lean{Assembly/FamilyPoly}{\texttt{family\_found\_on} with \texttt{eventuallyFits\_half}} and \lean{Necessitation/Package}{\texttt{boundedInnerNec\_sixteen}}. The inner bound here is the existing one. The faster verification proposed on pp.~7--9 is unnecessary for Theorem A.}
+\newpage
+\heading{From a single game to a rectangle}
+\lead{Proof of Theorem A} If \(u-v\ge D w(L(u))\), compare \((v,u)\) with \((u,v)\). Equation (5) gives \(X_{(v,u)}\to X_{(u,v)}\). By transposition the antecedent is exactly \(Y_{(u,v)}\). Both cannot hold. This rules out success of the smaller agent, including after interchange of the two roles.
+
+Now suppose the outer game \((\cu_v,\du_u)\) defaults. For \(a,b\) in the interval on p.~1, (5) gives
+\[
+ X_{(a,b)}\ \longrightarrow\ X_{(u,v)},\qquad
+ X_{(b,a)}\ \longrightarrow\ X_{(u,v)}.
+\]
+The right side is false. Hence both \(X_{(a,b)}\) and \(Y_{(a,b)}\) fail. \(\square\)
+
+\subhd{The consequence for one extra symbol}
+Set \(g_n=D w(L(2n))\). Suppose the adjacent game fails to give \(\cd\) at a sufficiently large \(n\). Then for every pair of integers
+\[
+           n+1+g_n\le u\le 2n,\qquad 1\le v\le n-g_n,
+\]
+the outcomes are
+\[
+    \out(\cu_v,\du_u)=\cc,\qquad \out(\cu_u,\du_v)=\dd.            \tag{6}
+\]
+Indeed an exception gives \(X_{(n,n+1)}\) or \(X_{(n+1,n)}\), either of which transfers to \(X_{(u,v)}\). The rectangle contains \((n-g_n)^2\) points. These outcomes do not depend on which search originally succeeded.
+
+\subhd{One proof covers all the outer targets}
+There is also a proof-length version. Let \(U(n)\) say that for all \(u,v\) in this rectangle \(A(u,v)\) holds. A successful proof of length \(s\) gives a \(T\)-proof of \(U(\bar n)\) of length \(s+O(L(n))\). Transpose the given proof if necessary. The fixed theorem \(P_D(\bar k_*)\) and elementary arithmetic prove, uniformly in \(n,z\), that for \(n\ge N_0\) and \(z=n+1\), either \(A(n,z)\) or \(A(z,n)\) suffices for \(U(n)\). Here \(N_0\) is fixed so that \(L(n)\ge k_*\). Instantiate with the two numerals. A comparison with a fixed threshold and the successor equality cost \(O(L(n))\) by the carry lemma in the companion note. For the threshold comparison, peel a fixed number of low bits off \(\bar n\) so that a positive remaining prefix suffices. Cut in the given proof once.
+
+\so{The formula \(U\) asserts truth of targets. External success at all the outer budgets follows separately from (5). No uniform reflection for \(T\) has been used.}
+\newpage
+\heading{Short proofs of accepting computations}
+\lead{Computation lemma} Fix a nondeterministic finite-control machine with a fixed number of binary stacks. Encode a stack by the integer with leading bit \(1\) followed by its contents, top bit last. A run of \(R\) steps from given positive inputs to an empty accepting configuration gives a \(T\)-proof of acceptance of length \(O((R+1)(1+L(R+1)))\). The construction and bound are provable in \(\PA\). Use primitive moves push, matched pop, test empty and change state. Clearing inputs at the end is charged to the run.
+
+\subhd{Summaries of intervals}
+Let \(F_w(z)\) append the bits of \(w\) by \(x\mapsto 2x\) or \(x\mapsto 2x+1\), literally the binary numeral constructors. Use a fixed arithmetic reachability predicate, defined by existence of a finite trace of any length. For an interval of the run prove a universally quantified reachability assertion between its endpoint states. On each stack the two endpoint terms have the form
+\[
+                          F_p(z),\quad F_q(z).
+\]
+Use a separate arbitrary \(z>0\) per stack, or fix \(z=1\) if forced by an empty test. The actual endpoints instantiate this summary. For example, a pop of bit \(1\) followed by two pushes \(0,1\) has stack endpoints \(2z+1\) and \(2(2z)+1\). No term describing the untouched part of the stack is needed. Each individual move has a fixed proof, including the case of an unchanged stack.
+
+\lead{Joining intervals} The left output \(F_q(z)\) and right input \(F_s(y)\) agree for the actual run, so their bit words are suffix-comparable. If \(q=ts\), set \(y=F_t(z)\). If \(y\) was fixed to \(1\), then \(t\) is empty and \(z=1\) is forced. If \(z\) was fixed, retain that restriction. The other ordering is symmetric. This makes the middle terms literally identical. Apply transitivity and cut in each child proof once. In the new endpoints the leftover word \(t\) occurs just once, so the total word length is at most the sum of the children's totals.
+
+Proving positivity of \(F_t(z)\) costs \(O(1+|t|)\). Strip trailing zeros, then the prefix is \(z\), \(1\), or \(2x+1\). For \(m\) doublings, use the positivity lemma for \(\lfloor m/2\rfloor\) doublings twice as a hypothesis, cutting in its proof once. This costs \(p(m)\le p(\lfloor m/2\rfloor)+O(m+1)\).
+
+\lead{Cost} A midpoint split of \(r\) moves adds \(O(r+1)\) symbols. There are constantly many substitutions into fixed-depth formulas and the old proofs need only be weakened at their roots. Thus the cost satisfies
+\[
+ p(r)\le p(\lfloor r/2\rfloor)+p(\lceil r/2\rceil)+O(r+1).
+\]
+Summing over levels gives the bound. At the root the final empty stacks set all remaining tails to \(1\), giving literal input numerals. Arithmetic induction on interval length proves the construction and cost, using the actual trace to select the substitutions. No bound on trace codes is needed.
+\newpage
+\heading{Checking a proof in linear time}
+\lead{Verification lemma} Fix a formula template \(F\). On positive inputs \(s,\vec x\), a fixed nondeterministic stack machine accepts exactly when
+\[
+                      \Box_s F(\overline{\vec x}).
+\]
+Every positive instance has a run of \(O(1+s+\sum_i L(x_i))\) steps. Both assertions hold provably in \(\PA\). We detail the encoding because the proof-length measure is crucial to this estimate.
+
+\subhd{What the machine guesses}
+Guess a depth-first traversal of a derivation of the singleton sequent. Use prefix syntax over a fixed finite alphabet, with variable index \(i\) in unary at cost \(O(i+1)\). A formula or term constructor costs one unit in the calculus, and each variable occurrence costs its index plus one. Represent a sequent by its strictly sorted list of formulas in lexicographic order. Check the order by comparing adjacent entries on two copies offset by one entry. Parse trees with a stack of pending arguments. A fixed number of tapes is implementable by pairs of stacks with constant cost per tape move.
+
+Start with the root generated from \(F\) and the input digits. For each pending sequent guess the rule, its immediate child sequents and any required witness. Check the local constraints, then put the children on a stack of pending obligations using delimiters. Accept only with the stack exhausted. Each node charges one unit, its sequent's formula lengths, and for existential introduction the witness term length. Maintain the sum by binary increments and compare with \(s\) at the end. Each bit position \(j\) flips at most \(\lfloor s/2^j\rfloor\) times on a successful run.
+
+\subhd{Local rules on sets}
+A finite number of scans per node may read the parent and its at most two children. For weakening, guess which entries to keep in the larger list and compare the resulting stream with the smaller one. To check insertion of \(p\), mark its occurrence in the result. Compare the input list with the result either unchanged or with that one entry removed. This handles idempotence. Compose twice for disjunction. For cut, read the cut formula in one child and check its syntactic negative in the other. Negation is a single scan in negation-normal form. Conjunction, a complementary pair and truth likewise require only marks and copies. Shift increments free indices and preserves the chosen lexicographic order. Each sequent participates in only boundedly many such local checks.
+
+\so{See \lean{Length/MetaLength}{\texttt{proofLenMeta} and the variable costs} and \lean{Length/DerivationLength}{the internal graph of derivation length}. The length charged at each node includes its whole conclusion sequent.}
+\newpage
+\heading{Quantifiers and induction axioms}
+\lead{Opening a binder} Keep a unary stack of the depth \(d\) within the body, with depth changes recorded at parse events. Comparing a bound index \(i\) with \(d\) takes \(O(i+1)\) moves. Pop in parallel until one counter ends, check equality if needed, then restore. The occurrence being opened has \(i=d\). For universal introduction shift the free variables and replace this occurrence by free variable zero. The remaining context is shifted as well.
+
+For existential introduction check that the witness is a term without bound variables, then substitute at the indicated occurrences. Rewinding the witness once per copy is charged to the expanded formula in the child, even if insertion leaves its set unchanged. One may stream the output against a marked entry of that child. There is no extra factor for the number of occurrences.
+
+\subhd{Recognising the axiom scheme}
+Apart from finitely many sentences, \(T\)'s axioms are the embedded arithmetic induction scheme. Test the arithmetic vocabulary and guess a split into \(m\) leading universals followed by \(b\). Check that \(b\) has no free variables and requires exactly \(m\) external bound variables. At depth \(d\) a bound index \(i\ge d\) gives residual index \(j=i-d\). Check \(j<m\) and record whether \(j=m-1\) ever occurs, requiring this if \(m>0\). Each test against the unary counter for \(m\) again costs \(O(i+1)\).
+
+Replace each external occurrence by free variable \(j\). This implements the vector \texttt{fvarVec}. In the resulting formula check the negation-normal form of
+\[
+        K(0)\ \to\ \big((\forall x\,(K(x)\to K(x+1)))\to
+                                      \forall x\, K(x)\big).
+\]
+Read \(K\) from the final universal and check its arity is at most one. Compare the other copies by the depth scan above. In the successor copy the term at depth \(d\) uses index \(d\), already paid for by the original occurrence. The auxiliary code bounds in the recogniser follow by subterm bounds and counting the leading quantifiers.
+
+\lead{Internal correctness} By induction on syntax these scans implement the recursive operations on codes. By induction on the traversal, an accepting run reconstructs a derivation with the counted length. Conversely, unfold a derivation, sort each set and use the indicated successful guesses. The scan costs sum to a constant times the symbol count plus input length. All these finite sequence operations and inductions are available in \(\PA\). Conversion to or from a large G\"odel code is outside the timed run. \(\square\)
+
+\so{See \href{https://github.com/FormalizedFormalLogic/Foundation/blob/58c76ac8b26cfda45d0d5430511750489d39b25a/Foundation/FirstOrder/Incompleteness/Definability.lean}{Foundation, \texttt{InductionR} and \texttt{indBodyVal}}, and \lean{Necessitation/IndRecRows}{the action-language recogniser}.}
+\newpage
+\heading{A diagonal lower bound}
+Fix an arithmetic formula \(F(t)\). Abbreviate the arithmetic assertion that the canonical instance has a proof of length at most \(t\) by \(Q_F(t)\). In particular the subscript here denotes a \emph{fixed template}. Combine the verification and computation lemmas. For a constant \(C_F\), arithmetic proves, for \(t\ge1\),
+\[
+ Q_F(t)\quad\longrightarrow\quad
+        \Box_{C_F(t+1)(1+L(t))} Q_F(\bar t).                        \tag{7}
+\]
+Indeed a proof witness yields an accepting computation of \(O(t+1)\) steps. The computation lemma gives a proof of acceptance. Use the fixed correctness implication from acceptance to \(Q_F\) at the input numeral. Instantiation and cut add \(O(1+L(t))\) symbols. This last step ensures the proved formula is the precise \(Q_F\) used in (7).
+
+\subhd{Why the extra logarithm matters}
+By the diagonal lemma with a parameter, choose \(\delta(t)\) such that
+\[
+       \PA\vdash \forall t\ \big(\delta(t)\leftrightarrow
+                                      \neg Q_\delta(t)\big).
+\]
+The primitive recursive operation within the fixed point substitutes the canonical binary numeral for \(t\) in the formula with the specified code. We need no estimate on the size of the fixed point itself. For each standard \(t\),
+\[
+                       \lambda_T(\delta(\bar t))>t,                 \tag{8}
+\]
+where \(\lambda_T\) is shortest proof length. Otherwise soundness would give both \(Q_\delta(t)\) and its negation.
+
+Now reason \emph{in} \(\PA\). If \(Q_\delta(t)\), use the witnessed proof of \(\delta(\bar t)\) and the fixed point implication to obtain a \(T\)-proof of \(\neg Q_\delta(\bar t)\) of length \(t+O(1+L(t))\). Combine it by cut with (7). Increasing a fixed integer \(C\) if necessary gives
+\[
+ \PA\vdash\forall t\ge1\ \left(
+         \neg\Box_{C(t+1)(1+L(t))}\bot\ \longrightarrow\ \delta(t)
+                         \right).                                   \tag{9}
+\]
+Here \(\bot\) can be the fixed contradiction used in the upstream reduction. Only (8) invokes external soundness. The bound in (9) pays for both input proofs and the final inference.
+
+\so{The finite diagonal method is classical. See P.~Pudl\'ak, \href{https://users.math.cas.cz/~pudlak/length.pdf}{\emph{The Lengths of Proofs}}, \S6.2. The calculus-dependent part of this argument is (7), including the cost of establishing a particular positive verification instance.}
+\newpage
+\heading{Applying the bound to the literal game}
+Suppose the successful proof has length \(s\) and the successful agent has budget \(x\) against \(y\), with \(\{x,y\}=\{n,n+1\}\). By transposition we may take its target to be \(A(x,y)\). By \lean{Cells/DupocCupodReduction}{\texttt{tact\_qDC\_imp\_con2}}, for some fixed \(C_0\), \(T\) proves uniformly
+\[
+ A(x,y)\ \longrightarrow\
+ \forall j\big(j+C_0(1+L(x)+L(y))\le y\ \to\ \neg\Box_j\bot\big).
+\]
+Combine this fixed theorem with (9). A single \(T\)-theorem now gives \(A(x,y)\to\delta(t)\) whenever \(t\ge1\) and
+\[
+           C(t+1)(1+L(t))+C_0(1+L(x)+L(y))\le y.                  \tag{10}
+\]
+
+\subhd{Proof of Theorem B}
+Fix \(K>4C+4\) and put \(t=\lfloor n/(K(1+L(n)))\rfloor\). For large \(n\), (10) holds since the left side is at most \(Cn/K+O(1+L(n))\). The proof only needs to verify (10) for the chosen numeral. It need not certify the division that selected it.
+
+Writing \(h=L(n)+1\), the computation lemma proves the numerical premise at cost \(O(h^2(1+L(h)))\), using a fixed arithmetic test with schoolbook multiplication in \(O(h^2)\) steps. Instantiate the uniform theorem and cut in this proof and the successful proof once each. By (8),
+\[
+            t < \lambda_T(\delta(\bar t))
+                     \le s+O\big(h^2(1+L(h))\big).
+\]
+The overhead is \(o(t)\), giving the asserted lower bound. \(\square\)
+
+\subhd{What is still missing}
+The same proof applies to the companion note's \(B_b(n)\) for any fixed \(b\), replacing the slack in (10) by \(b(1+L(n))\). That note shows an exception yields a proof of one such \(B_b(n)\) of length \(n+1+O(L(n))\). The lower bound here leaves a logarithmic factor, and even a linear bound with a small constant would leave the question open. The gap of one symbol lies inside the unresolved range of Theorem A.
+
+The last two pages give a different route to the adjacent question. They ask how common exceptions would have to be among all ordered budget pairs if there were infinitely many adjacent exceptions.
+
+\so{Companion note. \href{https://github.com/agadhman4/cupod-dupoc-adjacent-budgets/blob/main/Adjacent-budgets.pdf}{\emph{CUPOD and DUPOC at adjacent budgets}}, pp.~1--3. The separate changes of representation on pp.~5--6 of that note play no role here.}
+\newpage
+\heading{What a density of outcomes would tell us}
+There is a different sufficient condition for the adjacent case. It refers only to outcomes, and allows a positive density of nondefault games at widely separated budgets.
+
+Let \(S(N)\) count ordered pairs of positive budgets in \([1,N]^2\) where either search succeeds, that is, the outcome differs from \(\cd\). Define
+\[
+ p_-=\liminf_N\frac{S(N)}{N^2},\qquad
+ p_+=\limsup_N\frac{S(N)}{N^2},\qquad
+ \eta=\sqrt{p_+(p_+-p_-)}.
+\]
+\lead{Theorem C} Fix \(\varepsilon>0\). For all sufficiently large \(n\) and every \(1\le v\le n\), consider a game with budgets \(v,n\), in either order.
+\[
+ \begin{aligned}
+    v/n > p_++\eta+\varepsilon &\quad\Longrightarrow\quad
+                                     \text{both searches fail},\\
+    v/n < p_+-\eta-\varepsilon &\quad\Longrightarrow\quad
+                                     \text{the larger search succeeds}.
+ \end{aligned}                                                       \tag{11}
+\]
+Consequently \((2-p_-)p_+<1\) suffices for eventual \(\cd\) at adjacent budgets. This includes \(p_+<1/2\) without any assumption of convergence.
+
+\subhd{If a density exists}
+If \(S(N)/N^2\to p\), the two thresholds coincide at \(p\). The limit then determines all outcomes with ratios bounded away from \(p\), once the budgets are sufficiently large. Below \(p\), the side with the larger budget succeeds. Above \(p\), the game defaults.
+
+In particular, if a limiting density exists and even a positive fraction of games default in the limit, then \emph{all} sufficiently large adjacent games default. Conversely, if there are infinitely many adjacent exceptions, any limiting density of nondefault games must equal one. In that case every fixed ratio strictly below one eventually gives success to the larger search.
+
+\subhd{What the counting argument uses}
+Adding row and column \(k\) to the square counts exactly the games whose larger budget is \(k\). An exception forces many successes in the next rows and columns. A default forces many failures in the preceding ones. The two estimates on p.~12 exploit this distinction. Knowing only that the diagonal defaults gives \(N\) default pairs, which has zero density and does not furnish the needed hypothesis.
+
+\so{The bounds (11) are unconditional. Neither existence of a limit nor a positive lower bound on the proportion of defaults is asserted.}
+\newpage
+\heading{Counting the forced games}
+Fix a large \(n\), set \(g=Dw(L(2n))\) and take \(g<m<n\). Write \(r=v/n\). We count both orders of unequal budgets. The event that at least one search succeeds is invariant under exchanging budgets, by transposition.
+
+\lead{An exception at \(v,n\)} If either search succeeds, then for
+\(n+g<k\le n+m\) and \(1\le z\le v-g\), the larger search at \(k,z\) succeeds. Indeed either \(X_{(v,n)}\) or \(X_{(n,v)}\) transfers to \(X_{(k,z)}\). Thus
+\[
+        S(n+m)-S(n)\ \ge\ 2(m-g)\max\{0,v-g\}.                    \tag{12}
+\]
+
+\lead{A default at \(v,n\)} If both fail, every pair with both budgets in \([v+g,n-g]\) defaults by Theorem A. For \(n-m<k\le n-g\) this leaves at most \(2(v+g)\) possible exceptions with larger budget \(k\), including when \(k<v+g\). The final \(g\) layers cost at most \(2ng\). Hence
+\[
+        S(n)-S(n-m)\ \le\ 2m(v+g)+2ng.                            \tag{13}
+\]
+
+\subhd{Optimising the two estimates}
+Take a sequence \(n\to\infty\) of exceptions or of defaults along which \(r\to r_0\). Fix \(0<t<1\) and take \(m=\lfloor tn\rfloor\). Since \(g/n\to0\), division by \(n^2\) and the definitions of \(p_\pm\) give
+\[
+ \begin{array}{ll}
+  2tr_0\le p_+(1+t)^2-p_- &\text{for exceptions},\\
+  2tr_0\ge p_- -p_+(1-t)^2 &\text{for defaults}.
+ \end{array}
+\]
+These say \(r_0\le p_++E(t)\) and \(r_0\ge p_+-E(t)\), respectively, with
+\[
+       E(t)=\frac{p_+-p_-}{2t}+\frac{p_+t}{2}.
+\]
+Its infimum is \(\eta\), using endpoint limits when necessary. Compactness of \([0,1]\) now gives the uniform assertions of (11). In the second range the smaller agent is excluded by Theorem A, since the gap is at least \(\varepsilon n\). Finally \(p_++\eta<1\) is equivalent to \((2-p_-)p_+<1\) by squaring. The adjacent ratio tends to one, proving the corollary. \(\square\)
+
+\so{The boundary case \(p=1\) is substantive. Convergence alone would then locate every fixed ratio below one, while leaving the ratio \(n/(n+1)\) undecided.}
+\end{document}
+

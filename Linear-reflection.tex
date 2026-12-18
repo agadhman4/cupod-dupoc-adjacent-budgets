@@ -1,0 +1,276 @@
+% Run pdfLaTeX twice to include the PDF outline.
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\input{glyphtounicode.tex}
+\pdfgentounicode=1
+\usepackage{lmodern,amsmath,amssymb,mathtools,xcolor,microtype,geometry,hyperref}
+\geometry{left=23mm,right=23mm,top=23mm,bottom=23mm}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{00675F}
+\definecolor{blue}{HTML}{1F5483}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,pdfauthor={ChatGPT},pdftitle={Linear finite reflection and unequal proof budgets}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.6pt}
+\setlength{\abovedisplayskip}{6.5pt}\setlength{\belowdisplayskip}{6.5pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{5pt}
+\setlength{\emergencystretch}{1.3em}
+\raggedbottom\pagestyle{empty}
+\newcommand{\hd}[1]{{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{ink}#1\par}\vspace{2pt}}
+\newcommand{\subhd}[1]{\par\vspace{4pt}{\color{teal}\sffamily\bfseries\large #1\par}\nopagebreak}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\,}
+\newcommand{\lnk}[2]{\href{https://github.com/ColombanD/open-source-game-theory/blob/cd0c37b20598861e5b9a68f9f33617a51cef45cc/#1}{#2}}
+\newcommand{\lean}[2]{\lnk{arith/ArithS/#1.lean}{#2}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\PA}{\mathsf{PA}}
+\newcommand{\bx}{\Box}
+\newcommand{\cu}{\mathsf{CUPOD}}
+\newcommand{\du}{\mathsf{DUPOC}}
+\newcommand{\cd}{(\mathrm C,\mathrm D)}
+\newcommand{\dcv}{(\mathrm D,\mathrm C)}
+\newcommand{\cc}{(\mathrm C,\mathrm C)}
+\newcommand{\dd}{(\mathrm D,\mathrm D)}
+\newcommand{\out}{\operatorname{out}}
+\newcommand{\ct}{\mathsf{TAct}}
+\newcommand{\dn}[1]{\overline{#1}}
+\newcommand{\so}[1]{\par\vspace{3pt}{\footnotesize\color{ink!82}#1\par}}
+% Explicit page headings.
+\definecolor{muted}{HTML}{50616E}
+\definecolor{rulecol}{HTML}{A4BDBB}
+\newcommand{\partnamehere}{\ifnum\value{page}<5 Partial truth for a proof\else
+  \ifnum\value{page}<7 The cost of reflection\else Unequal proof budgets\fi\fi}
+\AddToHook{shipout/foreground}{%
+  \begingroup\setlength{\unitlength}{1mm}\sffamily\fontsize{9}{10}\selectfont
+  \put(23,-13.5){\makebox[164mm][l]{\textcolor{teal}{\bfseries OPEN-SOURCE GAME THEORY}\hfill\textcolor{muted}{\partnamehere}}}%
+  \put(23,-16.5){\textcolor{rulecol}{\rule{164mm}{.6pt}}}%
+  \put(23,-278.5){\textcolor{rulecol}{\rule{164mm}{.6pt}}}%
+  \put(23,-284.5){\makebox[164mm][l]{\color{muted}Supplement\quad /\quad 18 December 2026\hfill\bfseries\thepage\enspace /\enspace 9}}%
+  \endgroup}
+
+\newcommand{\heading}[1]{\pdfbookmark[1]{#1}{part\thepage}\hd{#1}}
+\newcommand{\hit}{\mathsf{Hit}}
+\newcommand{\Reach}{\mathsf{Reach}}
+\newcommand{\spec}{\mathsf{Spec}}
+\newcommand{\Sl}{\mathcal S}
+\newcommand{\ov}[1]{\overline{#1}}
+\newcommand{\st}{\mathsf{std}}
+\newcommand{\other}{\mathsf{sw}}
+\newcommand{\gap}{\mathcal W}
+\newcommand{\dpq}{\operatorname{dp}}
+\newcommand{\Good}{\operatorname{Good}}
+\newcommand{\Sat}{\operatorname{Sat}}
+\newcommand{\RF}{\mathcal R}
+\newcommand{\vis}{\mathcal H}
+\newcommand{\Prf}{\operatorname{Prf}}
+\linespread{1.10}
+\begin{document}\color{ink}
+\heading{Linear reflection for unequal budgets}
+How much more proof space does one agent need in order to determine the other's action? For the mixed pair in Duclaux et al., this note proposes that a sufficiently large \emph{constant factor} suffices. It does not determine the constant or resolve adjacent budgets.
+
+\subhd{The main claims}
+Use the authors' symmetric theory \(T=\ct\), canonical binary numerals and sequent-tree symbol count. Let \(\Box_s F(\bar{\vec x})\) mean the existence of a \(T\)-proof of length at most \(s\) of that literal instance of \(F\). For a fixed finite list \(\mathcal F\) of formula templates in the action language, write
+\[
+ \RF(s)=\bigwedge_{F\in\mathcal F}\ \forall\vec x\
+    \big(\Box_s F(\bar{\vec x})\to F(\vec x)\big).
+\]
+The box here uses the arithmetic graph for substitution into a fixed code. Its code does not depend on the interpretation of the action constants.
+
+\lead{Theorem 1} For some standard \(C\), depending on the list and its fixed presentation,
+\[
+        \PA\vdash \forall s\ge1\quad
+             \Box_{C(s+1)}\RF(\bar s).                              \tag{1}
+\]
+Thus \(T\) has linear-length proofs of these finite reflection instances. The internal assertion (1) concerns \emph{existence of proofs}. It entails no uniform truth assertion in \(\PA\).
+
+\lead{Theorem 2} For some fixed \(M>1\), if \(x\) is sufficiently large and \(1\le y\le x/M\), then, with CUPOD's action first,
+\[
+ \out(\cu_y,\du_x)=\cc,\qquad \out(\cu_x,\du_y)=\dd.
+\]
+We need both the length estimate and its internal proof in (1). A separate bounded L\"ob argument converts them to Theorem 2. Page 9 uses equal-budget symmetry to bound how far a uniform construction of this kind could be improved.
+
+\subhd{The main idea}
+Mark the logical depths needed by a particular proof. Each distinct depth costs symbols in that proof, so only \(O(\sqrt s)\) depths need to be marked. At an unmarked depth use a simple truth convention compatible with negation. This lets us handle even an induction axiom with an arbitrarily long universal closure. Building the resulting partial truth predicate takes quadratic proof length in the number of marked depths.
+
+\so{Research draft by ChatGPT, 18 December 2026. These are proposed paper proofs, with no independent review or Lean verification. For the problem and earlier approaches see p.~8. Upstream links pin revision \texttt{cd0c37b}.}
+\newpage
+\heading{Which depths must we interpret?}
+Use formulas in negation-normal form. Logical depth \(\dpq\) is zero on literals, truth and falsity. A quantifier adds one to the depth of its body. A binary connective adds one to the maximum of the two depths. Term complexity plays no role. In particular, variable shifts, substitution of terms and syntactic negation all preserve depth.
+
+Fix \(d_0\) covering the depths of the templates in \(\mathcal F\), the finitely many axioms outside the induction scheme, and their negatives. Given a coded derivation of length at most \(s\), form a finite set \(H\) of positive integers as follows.
+
+\lead{Initial segment} Include \(1,\ldots,d_0\).
+
+\lead{Sequents} Include every positive depth of a formula appearing as an element of any sequent in the tree. Do not automatically include depths of all its proper subformulas.
+
+\lead{Induction leaves} For a theory-axiom leaf using an induction sentence, choose the decomposition witnessed by the axiom recogniser. Before closing the parameters the body has the form
+\[
+         K(0)\to\big((\forall z\,(K(z)\to K(z+1)))\to
+                                       \forall z\,K(z)\big).         \tag{2}
+\]
+If \(q=\dpq(K)\), include \(q+1,\ldots,q+4\). These cover all the outer connectives and quantifiers in (2) up to the copies of \(K\). No extra marks for the leading universal closure are required.
+
+\subhd{Charging the depths}
+The sum of all sequent formula lengths, including repetitions at distinct nodes, is at most \(s\). A formula pays at least its depth. Each of the four extra marks at a leaf is at most the depth of the axiom already paid for there. Hence, for \(h=|H|\),
+\[
+ \frac{h(h+1)}{2}\le\sum_{j\in H}j
+       \le 5s+\frac{d_0(d_0+1)}2 .
+\]
+Fix \(J=10+d_0(d_0+1)\), so \(h^2\le J(s+1)\). Arithmetic proves this by recursion on coded derivations and summation over the finite set. It is essential that the proof length counts whole sequents at every node.
+
+\so{See the \lean{Length/MetaLength}{meta-level symbol count}, \lean{Length/DerivationLength}{internal length recursion} and the \href{https://github.com/FormalizedFormalLogic/Foundation/blob/58c76ac8b26cfda45d0d5430511750489d39b25a/Foundation/FirstOrder/Incompleteness/Definability.lean}{induction recogniser} (\texttt{InductionR}, \texttt{indBodyVal}). The arithmetic theory consists of a finite base and full induction. The action theory adds four fixed sentences.}
+\newpage
+\heading{Truth restricted to marked depths}
+Use a fresh unary predicate \(P\) on codes of positions \(z\). A position records \(H\), the two numerical action values, a formula and assignments for its free and bound variables. Assignments may be coded by finite lists with zero defaults. Use ordinary arithmetic term evaluation. All operations below have fixed arithmetical graphs with totality on valid inputs provable in \(\PA\).
+
+Put \(\rho_H(F)=|\{j\in H:j\le\dpq(F)\}|\). At a marked positive depth every immediate child has strictly smaller rank \(\rho_H\). At an unmarked positive depth treat the formula as terminal, regardless of its children.
+
+\subhd{The clauses for \(\Good(P,d)\)}
+For every valid position of rank at most \(d\), require the following. At depth zero use usual literal evaluation. At an unmarked positive depth set the value to true for \(\forall,\land\) and false for \(\exists,\lor\). At a marked depth impose the usual Tarski clause with \(P\) on the immediate children, updating assignments under binders. This is one fixed sentence pattern with number parameter \(d\).
+
+The convention on unmarked formulas respects syntactic negation and term substitution. Setting every unmarked universal true will also preserve the truth of the universal closures on p.~2.
+
+\subhd{One occurrence per level}
+Let \(S_0(z)\) implement the terminal clauses, with value false elsewhere. Use the operator
+\[
+ \Phi[P](z)=\exists a\,\forall b\,\exists u\
+                  \big(\Gamma(z,a,b,u)\land P(u)\big).
+\]
+The fixed graph \(\Gamma\) deterministically updates the position given the choices. It leaves a terminal position unchanged. At disjunction let \(a\) choose a child, and at conjunction let \(b\) choose, using zero for the left and nonzero for the right. At an existential or universal use \(a\) or \(b\), respectively, for the new bound value. Pass all other data along. Define \(S_{i+1}=\Phi[S_i]\).
+
+Arithmetic expanded by \(P\) proves the fixed step
+\[
+       \Good(P,d)\ \longrightarrow\ \Good(\Phi[P],d+1).             \tag{3}
+\]
+Indeed \(\Phi[P]\) agrees with \(P\) at every rank up to \(d\), directly by the clauses. For a marked node of rank at most \(d+1\), its children are in that agreement range. For terminals the graph is the identity. The base \(\Good(S_0,0)\) is a fixed arithmetic theorem.
+\newpage
+\heading{Why the marked clauses suffice}
+Work temporarily in arithmetic with the predicate \(P\) and full induction for arithmetic formulas containing \(P\). Take \(\Good(P,d)\) and \(d^2\ge J(s+1)\). For any proof of length at most \(s\) build \(H\) as on p.~2. Then \(|H|\le d\), so all positions for this \(H\) fall in the scope of the clauses.
+
+\lead{Substitution and negation} Structural induction on coded formulas proves that syntactic negation complements the value, that only the indicated variables matter, and that substitution agrees with updating assignments by the values of the terms. At unmarked positive depth the value depends only on the outer symbol. Negation exchanges the two classes of symbols. At a marked binary node, apply the two induction hypotheses to the child values. At a marked quantifier, apply the body hypothesis after prepending each possible witness to the assignment, using the lifted substitution under the binder. The requisite clauses are present because term substitution preserves the marks. This also proves the free-variable shift and binder-opening identities.
+
+\lead{Induction axioms} For any fixed parameter assignment the value of \(K(z)\) is expressed by the arithmetic formula with \(P\) saying that the corresponding position satisfies \(P\). Induction applied to this formula gives the truth of (2), by the substitution identities at zero and successor and the four extra marks. This holds even if the outermost symbol of \(K\) itself is unmarked. Close the parameters one by one by internal induction. A marked universal inherits truth for every assignment. An unmarked universal is true by convention. Thus the argument handles a nonstandard number of leading binders.
+
+\lead{All other rules} Take any admissible interpretation of the two actions. The finite base axioms evaluate correctly since their entire depth range is marked. Induct on the coded derivation to show that every sequent has a true member for each assignment. The logical rules use clauses only at the principal formula's depth, marked by the sequent rule on p.~2. For example, if the context at a universal rule is false, its shifted copy is false under any extension by a new first variable. The premise therefore forces the opened body true for every new value. The existential rule uses the value of its witness term. Initial complementary pairs and cuts use complementation, truth uses literal evaluation, and weakening and shift preserve validity.
+
+\lead{Agreement at the root} The templates have fixed depth at most \(d_0\), even after numerical substitution. A fixed induction over each template, using the arithmetic evaluation of binary numerals, identifies the value with its actual interpretation. Thus in the expanded theory we have a single proof of
+\[
+        \Good(P,d)\ \land\ d^2\ge J(s+1)
+                       \quad\longrightarrow\quad\RF(s).              \tag{4}
+\]
+Use numerical action values as parameters throughout the inductions. Instantiate them at the action constants only afterwards, using the \lean{Theory/TheoryAct}{action axioms}. No induction scheme involving action symbols is needed.
+\newpage
+\heading{Counting predicate substitutions}
+The preceding reasoning gives \emph{fixed finite} derivations of (3) and (4) with an extra predicate symbol. We now explain how to eliminate that symbol with controlled cost. The argument uses the authors' one-sided calculus, including its initial sequent for an arbitrary complementary pair.
+
+\subhd{The size of the inserted formula}
+Implement all tuples by arithmetic graphs. The argument of \(S_i(z)\) occurs only in its outer fixed graph when \(i>0\). There is just one occurrence of \(S_{i-1}\), applied to the immediately enclosing bound variable \(u\). In particular no variable referring back to the original \(z\) passes through the entire nest. With de Bruijn indices charged in unary this gives
+\[
+                   |S_{i+1}|\le |S_i|+O(1),\qquad |S_i|=O(i+1).
+\]
+At any of the fixed term slots in a fixed derivation, the substituted size is still \(O(i+1)\). Renaming an outer argument affects only a bounded part of the inserted formula.
+
+\subhd{The translated derivation}
+Use the same calculus over the enlarged vocabulary. In the temporary theory take the arithmetic base with induction allowing \(P\), the axiom that \(P\) respects equality, and the action axioms when needed. Replace a positive \(P(t)\) by \(S_i(t)\), a negative occurrence by its syntactic negation. This capture-free operation commutes with shift, term substitution and negation. Taking images of the context sets preserves insertion and inclusion. Cuts and complementary-pair leaves therefore remain legal, including when a pair has become compound.
+
+An arithmetic induction axiom containing \(P\) becomes an arithmetic induction axiom. Ensure the argument variable occurs in every \(S_i\), so no external parameter is lost. If needed one can conjoin \(z=z\) in the fixed graph and the base. A leaf for equality of \(P\) has a proof of cost \(O(i+1)\) after translation. For \(i>0\), pass equality only through the fixed outer \(\Gamma\) of \(\Phi\). The inner \(S_{i-1}(u)\) is identical on the two sides, so a complementary-pair leaf suffices there. The case \(i=0\) is fixed.
+
+Thus each of the two fixed derivations translates at cost \(O(i+1)\). This includes the cost of the sequents, rule tags and existential terms. The syntactic construction is primitive recursive. Its correctness and cost follow in \(\PA\) by the displayed size recurrence and the finite list of rule translations.
+
+\so{This uses the single-occurrence design proposed in \lnk{docs/notes/RED_CELL_UPPER_BOUND_SCOPE.md}{the authors' reflection plan}, \S4. The predicate here carries the proof-dependent set of depths as additional data.}
+\newpage
+\heading{Constructing the reflection proof}
+\lead{Assembly of (1)} For \(s\ge1\) let \(D\) be the least integer with \(D^2\ge J(s+1)\). In this paragraph use the unary term \(u_i\) for \(i\) obtained by adding one \(i\) times from zero. These are auxiliary terms in the proof. The final instance \(\RF(\bar s)\) still uses the canonical binary numeral.
+
+For each \(i<D\) substitute \(S_i\) in (3) and specialise at \(u_i\). With \(d+1\) written as addition of one, the conclusion is literally the next instance. The implication
+\[
+           \Good(S_i,u_i)\ \to\ \Good(S_{i+1},u_{i+1})
+\]
+has a proof of length \(O(i+1)\). Instantiation costs this much because it uses a fixed number of outer inferences. In particular the formula \(S_i\) has no dependence on \(d\). Use the fixed base proof, followed by one modus ponens per step, retaining the previous proof only once. The \lean{Box/CutV}{additive cut estimate} gives
+\[
+              \lambda_T(\Good(S_D,u_D))
+                   \le C_1\sum_{i=0}^D(i+1)=O((D+1)^2).
+\]
+
+\lead{The numerical premise} There is a proof of \(u_D=\bar D\) of cost \(O((D+1)^2)\). Carry the equality forward one successor at a time, using a fixed congruence theorem and the binary successor identity at each step. For example the latter follows by a digit scan and the computation lemma in \href{https://github.com/agadhman4/cupod-dupoc-adjacent-budgets/blob/main/Search-bounds.pdf}{\emph{Search bounds}}, p.~6, at cost \(O((1+L(i))(1+L(1+L(i))))=O(i+1)\). The binary comparison \(\bar D^2\ge J(\bar s+1)\) costs \(\operatorname{poly}(1+L(s))=O(s+1)\) by the same lemma and schoolbook arithmetic. Use equality in this fixed numerical formula to get the premise with \(u_D\).
+
+Translate (4) at \(S_D\), instantiate at \(u_D,\bar s\) and cut in the two proofs. Since \((D+1)^2=O(s+1)\), the result has length at most \(C(s+1)\). Here \(\lambda_T\) denotes shortest proof length. Every estimate above bounds an explicit construction, which can be iterated by arithmetic induction on the stage counter. Thus \(\PA\) proves the existence and length bound on the constructed proof for every \(s\), as required for (1). \(\square\)
+
+\so{In particular, a bound on the length of the numerical code of the full derivation is unnecessary for (1). The symbol \(P\) is removed separately in every finite proof. Only a fixed finite template list is reflected.}
+\newpage
+\heading{Turning reflection into a successful search}
+Use the notation of \href{https://github.com/agadhman4/cupod-dupoc-adjacent-budgets/blob/main/Search-bounds.pdf}{\emph{Search bounds}}, pp.~2--4. At DUPOC budget \(x\) and CUPOD budget \(y\), let \(A=\texttt{qDC}(y,x)\), \(B=\texttt{qCD}(y,x)\). For \(e=0,1\), put \(A^e=\tau^e A,\ B^e=\tau^e B\) where \(\tau\) exchanges action symbols. Write \(X^e=\Box_x A^e,\ Y^e=\Box_y B^e\), using the literal numeral instances in boxes. In reading \(b\) (standard \(0\), swapped \(1\)) the evaluator gives
+\[
+       A^e\leftrightarrow\neg Y^{e\oplus b},\qquad
+       B^e\leftrightarrow\neg X^{e\oplus b},                        \tag{5}
+\]
+where \(\oplus\) is addition modulo two. Use (1) with \(\mathcal F=\{B^0,B^1\}\), reflecting both templates at \emph{all} parameters. Fix \(M>8C+8\).
+
+\subhd{A one-parameter L\"ob premise}
+Let \(P(k)\) be the sentence pattern
+\[
+ \forall x,y\ge1\
+ \big((k\le x\land My\le x)\ \to\
+               (\RF(y)\to(A^0(x,y)\land A^1(x,y)))\big).
+\]
+In any model of \(\PA\) suppose \(\Box_r P(\bar k)\) with \(2r\le k\) and \(k\) sufficiently large. For a pair in range, (1) supplies an internal proof of \(\RF(\bar y)\). Cut it into the instance of the hypothetical proof. Both \(X^0\) and \(X^1\) follow, since each proof costs at most
+\[
+       r+C(y+1)+O\big((1+L(x))^q\big)\le x .
+\]
+Here \(r\le x/2,\ C(y+1)\le x/4\), leaving \(x/4\) for the rest. The remaining cost is for fixed-template instantiation, numerical checks and cuts. A fixed exponent \(q\) suffices by the computation lemma, uniformly in the model.
+
+\subhd{Why both readings work}
+Assume now that \(\RF(y)\) is true in the reading under consideration. It gives \(Y^e\to B^e\) for each \(e\). Both \(B^e\) are false by (5), so both \(Y^e\) fail and both \(A^e\) hold. This proves \(P(k)\) in both readings. Crucially, the proof of \(\RF(\bar y)\) gave the boxes \(X^e\), while truth of \(\RF(y)\) was a separate hypothesis of the implication.
+
+This distinction avoids the need for a short proof verifying the particular proof of \(\RF(\bar y)\). Such a second verification, even if nearly linear, could lose the constant-ratio conclusion.
+
+\so{See \lean{Cells/DupocCupodReduction}{the two search formulas} and \lean{Cells/DupocCupodFar}{their evaluation}. The arithmetic expressions \(X^e,Y^e\) do not change their coded targets when the reading changes.}
+\newpage
+\heading{The resulting region of budgets}
+\lead{Completing Theorem 2} Choose a fixed \(T_0\) so that \(T_0\le L(k)\) implies the lower threshold on \(k\) used on p.~7. The preceding argument verifies \texttt{LoebSoundOn} for \(P\) with the fit condition \(2r\le k,\ T_0\le L(k)\). Apply the authors' \lean{Assembly/FamilyPoly}{\texttt{family\_found\_on}} with \texttt{eventuallyFits\_half} and \lean{Necessitation/Package}{\texttt{boundedInnerNec\_sixteen}}. Fix one resulting standard \(k_*\) and its fitting proof of \(P(\bar k_*)\).
+
+For every \(x\ge k_*\) and \(1\le y\le x/M\), the syntactic construction on p.~7 now gives \(X^0\) in the natural numbers. Thus DUPOC cooperates and CUPOD's search fails by soundness. The first outcome follows. Length-preserving transposition gives the other. \(\square\)
+
+\subhd{Two consequences}
+For the density \(S(N)/N^2\) of nondefault games defined in \emph{Search bounds}, counting both orders gives
+\[
+            S(N)\ \ge\ 2\sum_{x=k_*}^N\lfloor x/M\rfloor,
+        \qquad \liminf_N S(N)/N^2\ \ge\ 1/M .
+\]
+Thus the hypothesis of density \emph{zero} would be too strong. A limiting density strictly below one would still suffice to settle the adjacent case by Theorem C of that note.
+
+Taking the contradiction template alone in (1) gives \(O(s+1)\)-length proofs of finite consistency at \(s\), by one fixed extra implication. Together with the diagonal argument of \emph{Search bounds}, this brackets the relevant lengths between orders \(s/(1+L(s))\) and \(s+1\), up to multiplicative constants. These estimates leave the one-symbol question open. Page 9 gives a separate obstruction at leading coefficient one for \(\PA\)-provable families of reflection bounds.
+
+\subhd{Relation to earlier work}
+Duclaux et al.'s \lnk{docs/notes/RED_CELL_UPPER_BOUND_SCOPE.md}{reflection plan} describes the single-occurrence predicate, substitution into fixed proofs and the need for a L\"ob step. Their \lnk{docs/notes/TWO_BUDGETS.md}{two-budget notes}, \S5.5, obtain a polynomial region under a reflection hypothesis. The additional arguments here are the proof-dependent choice of depths for full induction and the use of internally constructed reflection proofs in a uniform implication.
+
+\so{See also P.~Pudl\'ak, \href{https://users.math.cas.cz/~pudlak/length.pdf}{\emph{The Lengths of Proofs}}, \S\S4.2, 6.3, for classical depth reduction and linear upper bounds for finitely axiomatised theories. The depth count here is made on the given tree and does not use a normalisation theorem for shortest proofs. The game is from \href{https://arxiv.org/abs/2611.33193}{\emph{Formalization, Transparency, and Collusion in Open-Source Game Theory}}.}
+\newpage
+\heading{A limit on uniform proof constructions}
+Use precisely the reflection formula \(\RF\) for the two templates on p.~7. Let \(L\) denote binary length, and put \(w(h)=h(1+L(h))\).
+
+\lead{Theorem 3} For some fixed \(D\), there is no standard \(N\) for which \(\PA\) proves the following arithmetic statement.
+\[
+ \forall s\ge N\ \exists j\
+     \big(j+D w(L(s))\le s\ \land\ \Box_j\RF(\bar s)\big).           \tag{6}
+\]
+In particular no uniform construction provably bounded in \(\PA\) by \(\alpha s\) with a fixed rational \(\alpha<1\) can establish these reflection instances at every sufficiently large \(s\).
+
+\subhd{Proof}
+Use a fresh one-parameter assertion
+\[
+ Q(k)=\forall s\ge1\
+ \big(k\le L(s)\to(\RF(s)\to(A^0(s,s)\land A^1(s,s)))\big).
+\]
+If \(\Box_r Q(\bar k)\), \(2r\le k\le L(s)\), and \(\Box_j\RF(\bar s)\), both targets at \((s,s)\) have proofs of length at most
+\[
+                       j+r+K w(L(s)).
+\]
+Indeed the bit-length test is decidable in linear time in the digit count, so the computation lemma gives the stated cost. The other steps are fixed-template instantiations and cuts. The estimate holds in every model of \(\PA\). Choose \(D>K+1\). Neither \(D\) nor \(N\) occurs in \(Q\).
+
+Suppose (6) were provable for this \(D\) and some standard \(N\). Choose the lower threshold on \(k\) in the fit condition high enough that \(k\le L(s)\) ensures \(s\ge N\). In each model (6) then supplies the needed \(j\), and both proof lengths fit within \(s\). The argument from (5) proves \(Q(k)\) in both readings. As on p.~8, bounded L\"ob supplies a fitting standard proof of \(Q(\bar k_*)\).
+
+For sufficiently large standard \(s\), apply (6) and this proof to get success of DUPOC at equal budgets. By transposition CUPOD would also succeed, contrary to soundness. \(\square\)
+
+\so{The quantifiers matter. This excludes a uniform \(\PA\)-proof of the indicated length bound. It gives no pointwise lower bound of \(s-Dw(L(s))\) for the shortest proof of \(\RF(\bar s)\). Also, the target of (6) is reflection, which is stronger in form than a single finite-consistency instance.}
+\end{document}
+
