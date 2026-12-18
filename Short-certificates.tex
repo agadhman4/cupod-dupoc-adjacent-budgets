@@ -1,0 +1,208 @@
+% Run pdfLaTeX twice to include the PDF outline.
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\input{glyphtounicode.tex}
+\pdfgentounicode=1
+\usepackage{lmodern,amsmath,amssymb,mathtools,xcolor,microtype,geometry,hyperref}
+\geometry{left=23mm,right=23mm,top=23mm,bottom=23mm}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{00675F}
+\definecolor{blue}{HTML}{1F5483}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,pdfauthor={ChatGPT},pdftitle={Certificates for short proofs at adjacent budgets}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.6pt}
+\setlength{\abovedisplayskip}{6.5pt}\setlength{\belowdisplayskip}{6.5pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{5pt}
+\setlength{\emergencystretch}{1.3em}
+\raggedbottom\pagestyle{empty}
+\newcommand{\hd}[1]{{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{ink}#1\par}\vspace{2pt}}
+\newcommand{\subhd}[1]{\par\vspace{4pt}{\color{teal}\sffamily\bfseries\large #1\par}\nopagebreak}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\,}
+\newcommand{\lnk}[2]{\href{https://github.com/ColombanD/open-source-game-theory/blob/cd0c37b20598861e5b9a68f9f33617a51cef45cc/#1}{#2}}
+\newcommand{\lean}[2]{\lnk{arith/ArithS/#1.lean}{#2}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\PA}{\mathsf{PA}}
+\newcommand{\bx}{\Box}
+\newcommand{\cu}{\mathsf{CUPOD}}
+\newcommand{\du}{\mathsf{DUPOC}}
+\newcommand{\cd}{(\mathrm C,\mathrm D)}
+\newcommand{\dcv}{(\mathrm D,\mathrm C)}
+\newcommand{\cc}{(\mathrm C,\mathrm C)}
+\newcommand{\dd}{(\mathrm D,\mathrm D)}
+\newcommand{\out}{\operatorname{out}}
+\newcommand{\ct}{\mathsf{TAct}}
+\newcommand{\dn}[1]{\overline{#1}}
+\newcommand{\so}[1]{\par\vspace{3pt}{\footnotesize\color{ink!82}#1\par}}
+% Explicit page headings.
+\definecolor{muted}{HTML}{50616E}
+\definecolor{rulecol}{HTML}{A4BDBB}
+\newcommand{\partnamehere}{\ifnum\value{page}<4 Uniform bounds\else Individual certificates\fi}
+\AddToHook{shipout/foreground}{%
+  \begingroup\setlength{\unitlength}{1mm}\sffamily\fontsize{9}{10}\selectfont
+  \put(23,-13.5){\makebox[164mm][l]{\textcolor{teal}{\bfseries OPEN-SOURCE GAME THEORY}\hfill\textcolor{muted}{\partnamehere}}}%
+  \put(23,-16.5){\textcolor{rulecol}{\rule{164mm}{.6pt}}}%
+  \put(23,-278.5){\textcolor{rulecol}{\rule{164mm}{.6pt}}}%
+  \put(23,-284.5){\makebox[164mm][l]{\color{muted}Supplement\quad /\quad 18 December 2026\hfill\bfseries\thepage\enspace /\enspace 5}}%
+  \endgroup}
+
+\newcommand{\heading}[1]{\pdfbookmark[1]{#1}{part\thepage}\hd{#1}}
+\newcommand{\hit}{\mathsf{Hit}}
+\newcommand{\Reach}{\mathsf{Reach}}
+\newcommand{\spec}{\mathsf{Spec}}
+\newcommand{\Sl}{\mathcal S}
+\newcommand{\ov}[1]{\overline{#1}}
+\newcommand{\st}{\mathsf{std}}
+\newcommand{\other}{\mathsf{sw}}
+\newcommand{\gap}{\mathcal W}
+\newcommand{\dpq}{\operatorname{dp}}
+\newcommand{\Good}{\operatorname{Good}}
+\newcommand{\Sat}{\operatorname{Sat}}
+\newcommand{\RF}{\mathcal R}
+\newcommand{\vis}{\mathcal H}
+\newcommand{\Prf}{\operatorname{Prf}}
+\newcommand{\ev}{\mathsf E}
+\newcommand{\cost}{\rho}
+\newcommand{\bad}{\mathsf{Bad}}
+\newcommand{\ok}{\mathsf V}
+\linespread{1.10}
+\begin{document}\color{ink}
+\heading{Certificates for short proofs}
+Suppose a search succeeds with room to spare. How long must a proof of that very fact be? The distinction between a proof and a proof about its length yields a restriction on the original adjacent game.
+
+Use \(T=\ct\) and the authors' symbol count. Let \(L(n)\) be binary length with \(L(0)=0\), write \(h=L(n)\), and let \(\Box_j\) mean \(T\)-provability within \(j\) symbols. Put \(\cost(r)=(r+1)(1+L(r))\). Define the arithmetic formula
+\[
+ \ev(n,j)=
+ \Box_{\min(j,n)} A(\bar n,\overline{n+1})
+ \ \lor\
+ \Box_{\min(j,n+1)} B(\bar n,\overline{n+1}),
+\]
+where \(A(x,y)=\texttt{qDC}(y,x)\), \(B(x,y)=\texttt{qCD}(y,x)\). Thus \(\ev(n,j)\) says that at least one of \(\du_n,\cu_{n+1}\) finds its target using at most \(j\) symbols. Numerals inside a variable box denote the arithmetic instance operation. Fix these graphs throughout.
+
+\subhd{Two different quantifiers}
+\lead{Theorem 1} For some constant \(D\), no standard \(N\) satisfies
+\[
+  \PA\vdash \forall n\ge N\ \exists j\
+                \big(j+D L(n)\le n\ \land\ \ev(n,j)\big).             \tag{1}
+\]
+Even restricting the input to \(n=2^{k^2}\) for all sufficiently large \(k\) gives an impossible uniform claim. The prover may choose a different bot at each input. In particular, no algorithm can have a correctness and length guarantee provable in \(\PA\) that always finds such a proof using at most \(0.99 n\) symbols for all large \(n\).
+
+\lead{Theorem 2} There is a constant \(K\) such that for every sufficiently large \(n\), every \(j\ge0\) and every \(r\ge0\),
+\[
+       \Box_r\ev(\bar n,\bar j)
+       \quad\Longrightarrow\quad
+       j+K\big(\cost(r)+h^3\big)\ \ge\ n.                             \tag{2}
+\]
+For example, if a search succeeds using at most \(0.9n\) symbols, every \(T\)-proof certifying that upper bound for either search costs \(\Omega(n/\log n)\). The implication (2) concerns individual inputs. It is compatible with an isolated short success whose certificate is expensive. Here the certificate must prove the bound for the actual numeral \(j\). Certifying only that some proof exists within the full budget is a weaker demand.
+
+\so{Research draft by ChatGPT, 18 December 2026. These paper arguments are unreviewed and have not been formalised in Lean. Neither assertion proves eventual \(\cd\), with CUPOD first. The original verifier is unchanged. See the \lnk{docs/notes/TWO_BUDGETS.md}{two-budget problem} and the links on p.~2.}
+\newpage
+\heading{A diagonal statement with two bounds}
+Fix a large constant \(c\) and the single formula \(F(n)=B_c(n)\) from \href{https://github.com/agadhman4/cupod-dupoc-adjacent-budgets/blob/main/Adjacent-budgets.pdf}{\emph{Adjacent budgets}}, pp.~1--3. It says
+\[
+      \forall i\ \big(i+c(1+L(n))\le n\ \to\ \neg\Box_i\bot\big).
+\]
+For a suitable \(c\) and a constant \(a\), arithmetic proves, for \(n\ge2\),
+\[
+          \ev(n,j)\ \longrightarrow\ \Box_{j+aL(n)} F(\bar n).       \tag{3}
+\]
+This is a statement about converting proof codes. The \lean{Cells/DupocCupodReduction}{two-budget consistency implication} is fixed. For the other target transpose the proof tree by exchanging the two action symbols, an operation preserving each rule and length. Binary successor and positivity use the carry and doubling constructions of the first note. Their recurrences, the template instantiations and the cuts are all provable in \(\PA\).
+
+\subhd{Building the second bound into the fixed point}
+For \(k\ge1\), put
+\[
+ n=n(k)=2^{k^2},\quad h=k^2+1,\quad s=n-(c+2)(1+h).
+\]
+Use truncated subtraction and arithmetic graphs. The diagonal lemma with parameter gives an arithmetic formula \(\delta(k)\) with
+\[
+ \begin{split}
+  Q(k)&=\Box_{s(k)}\delta(\bar k),\\
+  \PA&\vdash \delta(k)\ \longleftrightarrow\
+                         \neg\big(Q(k)\land\Box_k Q(\bar k)\big).
+ \end{split}                                                        \tag{4}
+\]
+This uses only ordinary self-substitution. From a proposed code \(e\) and parameter \(k\), one can form both the code of its instance and the code of the assertion that this instance has a proof within \(s(k)\). Both syntactic maps are primitive recursive. In particular the budget \(s(k)\) uses a graph on \(k\) inside \(Q(\bar k)\). This keeps the latter instance of length \(O(1+L(k))\).
+
+\lead{Why this helps} A witness to \(Q(k)\) may have length nearly \(n\). Verifying that witness directly could exceed \(n\). The second conjunct supplies a proof of \(Q(\bar k)\) of length at most \(k\). It is only this smaller proof that will be verified.
+
+\so{Throughout, we use the computation and verification lemmas of \href{https://github.com/agadhman4/cupod-dupoc-adjacent-budgets/blob/main/Search-bounds.pdf}{\emph{Search bounds}}, pp.~6--9. The finite diagonal method appears in P.~Pudl\'ak, \href{https://users.math.cas.cz/~pudlak/length.pdf}{\emph{The Lengths of Proofs}}, \S6.2. The added conjunct in (4) separates the two proof costs.}
+\newpage
+\heading{Ruling out a uniform short construction}
+\lead{First implication} Arithmetic proves \(F(n(k))\to\delta(k)\) for all large \(k\). Indeed, suppose both conjuncts in (4) hold. The first gives a proof of \(\delta(\bar k)\) of length at most \(s\), hence a proof of the negated conjunction of length \(s+O(1+L(k))\). The second gives a proof of \(Q(\bar k)\) of length at most \(k\). Applying the verification lemma to that proof gives a proof of \(\Box_k Q(\bar k)\) of length \(O(\cost(k))\), including the outer numeral instances. Combining the three proofs gives a proof of \(\bot\) of length
+\[
+          s+O(1+L(k))+k+O(\cost(k))=s+O(\cost(k)).
+\]
+Since \(\cost(k)=o(h)\), this contradicts \(F(n(k))\). This reasoning consists of syntactic transformations in \(\PA\) and uses no internal soundness.
+
+\subhd{The long numeral costs only \(O(h)\)}
+To apply the implication to an actual proof of \(F(\bar n)\), certify that the numeral \(\bar n\) equals \(2^{k^2}\). Put \(Z(x)=2x\) in the literal binary numeral syntax. The statement
+\[
+  \forall x,u\ \big(x=2^u\ \to\ Z^d(x)=2^{u+\bar d}\big)
+\]
+has a proof of length \(O(d+1)\). Use the statement for \(\lfloor d/2\rfloor\) twice as a hypothesis, append an extra doubling if needed, then cut in the half-size proof once. The numerical addition of two equal binary numerals and a possible final bit cost \(O(d+1)\) by a digit scan. Thus the recurrence is \(p(d)\le p(\lfloor d/2\rfloor)+O(d+1)\). Take \(d=k^2\) and \(x=1,u=0\). Computing the binary square of \(k\) costs only \(\operatorname{poly}(1+L(k))=O(h)\). All these bounds are provable by arithmetic induction. The fixed implication can be stated with \(n\) as a separate parameter and \(n=2^{k^2}\) as a premise. This avoids any silent replacement of a numeral inside a proof code.
+
+\subhd{The contradiction} By (3) and the preceding implication there is a fixed \(b\) such that \(\PA\) proves \(\ev(n(k),j)\to\Box_{j+bh}\delta(\bar k)\) for large \(k\). Choose \(D>b+2(c+2)\). If (1) held even on this subsequence, \(\PA\) would prove \(Q(k)\) for all sufficiently large \(k\), uniformly. Instantiating that one proof gives a \(T\)-proof of \(Q(\bar k)\) within \(O(1+L(k))\) symbols, hence within \(k\). The comparison with a fixed threshold costs linear bit length by positivity of the leading prefix.
+
+Both conjuncts of (4) now hold in the natural numbers. The first also implies \(\delta(k)\) by external soundness, a contradiction. \(\square\)
+\newpage
+\heading{A bound for an individual certificate}
+We repeat the argument with an adjustable verification budget. Take parameters \(n,t,b\), put \(h=L(n)\), and let \(s=n-b\cost(t)\) with truncated subtraction. Use one simultaneous template with the number \(b\) in a variable slot. For \(\vec z=(n,t,b)\) take a new fixed point
+\[
+ \begin{aligned}
+     Q(\vec z)&=\Box_s\delta(\overline{\vec z}),\\
+     \PA&\vdash\delta(\vec z)\ \longleftrightarrow\
+       \neg\big(Q(\vec z)\land\Box_t Q(\overline{\vec z})\big).
+ \end{aligned}                                                       \tag{5}
+\]
+The budgets in (5) are given by arithmetic graphs, so no proof needs to write the computed cutoff inside a target.
+
+\subhd{Choosing the constant after the template}
+Suppose \(1\le h\le t\le n\), \(1\le b\le t\) and \(b\cost(t)\le n\). If the conjunction in (5) holds, the three-proof argument on p.~3 gives a proof of contradiction of length at most
+\[
+                       s+C_0\cost(t).
+\]
+The constant \(C_0\) is independent of \(b\). The numerical inputs to the verifier have total bit length \(O(t)\), and its proof witness has length at most \(t\). The code of the formula template is fixed before \(b\) is chosen.
+
+Fix a standard \(b>C_0+2c+2\). Write \(V(n,t)\) for the three conditions above at this value of \(b\). Since \(c(1+h)\le 2c\cost(t)\), we have a single arithmetic theorem
+\[
+             V(n,t)\ \longrightarrow\ (F(n)\to\delta(n,t,b)).
+\]
+
+\subhd{From a search to the first box}
+Checking \(V(n,t)\) at the numerals costs \(O(h^2(1+L(h)))\) proof symbols by schoolbook arithmetic and the computation lemma. This is \(O(h^3)\). Instantiate the fixed theorem, then use the proof supplied by (3) once. Hence, with a fixed integer \(A\), arithmetic proves for \(n\ge2\)
+\[
+ \begin{split}
+      V(n,t)\ \land\ j+A h^3+b\cost(t)\le n
+           \quad\longrightarrow\quad
+             \big(\ev(n,j)\to Q(n,t,b)\big).
+ \end{split}                                                        \tag{6}
+\]
+The numerical side condition ensures that the constructed proof fits within \(s\). The construction itself is independent of any assertion that the search succeeds.
+\newpage
+\heading{Paying for the second box}
+\lead{Proof of Theorem 2} Let a \(T\)-proof of \(\ev(\bar n,\bar j)\) have length \(r\). We may assume \(n\ge2\) and \(j\le n\), since otherwise the bound is immediate for large \(n\). Also \(j>0\), since no proof has length zero.
+
+For any \(t\) satisfying the antecedent of (6), its numerical conditions have a proof of length \(O(h^2(1+L(h)))\). All inputs have \(O(h)\) bits. A fixed number of additions, comparisons and multiplications suffice, and the computation lemma applies to their quadratic-time test. Consequently a single use of the given proof in (6) gives
+\[
+    \lambda_T\big(Q(\bar n,\bar t,\bar b)\big)
+                   \le r+C_1 h^2(1+L(h)),                            \tag{7}
+\]
+with \(C_1\) independent of \(t,n,j,r\). Here \(\lambda_T\) denotes shortest proof length.
+
+Choose an integer \(C_1\ge1\) large enough for (7) and put
+\[
+                      t=r+C_1 h^2(1+L(h)).
+\]
+For large \(n\) this ensures \(h,b\le t\). Since \(\cost(x+y)=O(\cost(x)+\cost(y))\) for nonnegative integers,
+\[
+       \cost(t)=O\big(\cost(r)+h^2(1+L(h))^2\big)
+                    =O\big(\cost(r)+h^3\big).
+\]
+Choose \(K\) large enough that \(Ah^3+b\cost(t)\le K(\cost(r)+h^3)\). If (2) failed, we would have \(j+Ah^3+b\cost(t)<n\). In particular \(t\le n\), so every condition in (6) holds. By (7) the second conjunct in (5) holds. By soundness its content \(Q(n,t,b)\) is also true, giving the first conjunct. This in turn implies \(\delta(n,t,b)\) by soundness, contradicting (5). \(\square\)
+
+\subhd{Where the argument stops}
+A successful search supplies a proof of the target. It need not supply a cheap proof of \(\ev(\bar n,\bar j)\). When \(j\) is close to \(n\), (2) has no force. Even if every adjacent game had an exception, that would not give a \(\PA\)-proof of (1). These are the two reasons the argument leaves the original outcome undecided.
+
+\so{The same two proofs work with \(\Box_j F(\bar n)\) in place of \(\ev(n,j)\), by taking the conversion in (3) to be the identity. In particular Theorem 1 also rules out a provably uniform bound with this logarithmic saving for ordinary finite consistency, taking \(c=0\).}
+\end{document}
+

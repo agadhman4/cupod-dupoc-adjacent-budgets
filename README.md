@@ -6,9 +6,22 @@ What changes when CUPOD can search proofs just one symbol longer than DUPOC? The
 
 | Research note | Source | Main argument |
 | --- | --- | --- |
+| [Short-certificates.pdf](Short-certificates.pdf) | [Short-certificates.tex](Short-certificates.tex) | A restriction on provably uniform successes and the cost of certifying a short success at an individual input |
 | [Search-bounds.pdf](Search-bounds.pdf) | [Search-bounds.tex](Search-bounds.tex) | Transfer between games, a lower bound on successful proof lengths and a density criterion |
 | [Linear-reflection.pdf](Linear-reflection.pdf) | [Linear-reflection.tex](Linear-reflection.tex) | Linear-length proofs of finite reflection and a constant-factor separation of budgets |
 | [Adjacent-budgets.pdf](Adjacent-budgets.pdf) | [Adjacent-budgets.tex](Adjacent-budgets.tex) | Original reduction to one finite-consistency statement, plus a separate study of alternative representations |
+
+## How much room can a successful search have left?
+
+[Short-certificates.pdf](Short-certificates.pdf) addresses the adjacent case directly. Let $E(n,j)$ mean that at least one bot finds its target within its own budget and with a proof of length at most $j$. The first result gives a constant $D$ for which **PA cannot prove** that every sufficiently large $n$ admits such a success with $j+D L(n)\le n$, with $L$ denoting binary length. The argument already works on the sparse inputs $n=2^{k^2}$.
+
+For an individual input, if a $T$-proof of $E(n,j)$ has length $r$, then for some fixed $K$ and all sufficiently large $n$,
+
+$$
+j+K\big((r+1)(1+L(r))+L(n)^3\big)\ge n.
+$$
+
+For instance, certifying success within $0.9n$ symbols would itself require a proof of length $\Omega(n/\log n)$. There is no claim that the search must also produce that certificate. The proof uses a diagonal sentence with two proof-length bounds.
 
 ## What an adjacent exception would force
 
@@ -69,7 +82,7 @@ To deduce eventual $(C,D)$ from this result, one would still need a lower bound 
 Each source uses standard LaTeX packages. Run the following commands in the repository root with a recent TeX Live distribution.
 
 ```sh
-for paper in Adjacent-budgets Search-bounds Linear-reflection
+for paper in Adjacent-budgets Search-bounds Linear-reflection Short-certificates
 do
   pdflatex -interaction=nonstopmode -halt-on-error "$paper.tex"
   pdflatex -interaction=nonstopmode -halt-on-error "$paper.tex"
