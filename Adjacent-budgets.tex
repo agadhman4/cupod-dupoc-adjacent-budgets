@@ -1,0 +1,284 @@
+% Run pdfLaTeX twice to include the PDF outline.
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\input{glyphtounicode.tex}
+\pdfgentounicode=1
+\usepackage{lmodern,amsmath,amssymb,mathtools,xcolor,microtype,geometry,hyperref}
+\geometry{left=23mm,right=23mm,top=23mm,bottom=23mm}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{00675F}
+\definecolor{blue}{HTML}{1F5483}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,pdfauthor={ChatGPT},pdftitle={CUPOD and DUPOC at adjacent proof budgets}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.6pt}
+\setlength{\abovedisplayskip}{6.5pt}\setlength{\belowdisplayskip}{6.5pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{5pt}
+\setlength{\emergencystretch}{1.3em}
+\raggedbottom\pagestyle{empty}
+\newcommand{\hd}[1]{{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{ink}#1\par}\vspace{2pt}}
+\newcommand{\subhd}[1]{\par\vspace{4pt}{\color{teal}\sffamily\bfseries\large #1\par}\nopagebreak}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\,}
+\newcommand{\lnk}[2]{\href{https://github.com/ColombanD/open-source-game-theory/blob/cd0c37b20598861e5b9a68f9f33617a51cef45cc/#1}{#2}}
+\newcommand{\lean}[2]{\lnk{arith/ArithS/#1.lean}{#2}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\PA}{\mathsf{PA}}
+\newcommand{\bx}{\Box}
+\newcommand{\cu}{\mathsf{CUPOD}}
+\newcommand{\du}{\mathsf{DUPOC}}
+\newcommand{\cd}{(\mathrm C,\mathrm D)}
+\newcommand{\dcv}{(\mathrm D,\mathrm C)}
+\newcommand{\cc}{(\mathrm C,\mathrm C)}
+\newcommand{\dd}{(\mathrm D,\mathrm D)}
+\newcommand{\out}{\operatorname{out}}
+\newcommand{\ct}{\mathsf{TAct}}
+\newcommand{\dn}[1]{\overline{#1}}
+\newcommand{\so}[1]{\par\vspace{3pt}{\footnotesize\color{ink!82}#1\par}}
+% The running headings and page references follow the nine explicit sections.
+\definecolor{muted}{HTML}{50616E}
+\definecolor{rulecol}{HTML}{A4BDBB}
+\newcommand{\partnamehere}{\ifnum\value{page}<5 The original verifier\else
+  \ifnum\value{page}<7 Dependence on the checker description\else Further proof-length bounds\fi\fi}
+\AddToHook{shipout/foreground}{%
+  \begingroup\setlength{\unitlength}{1mm}\sffamily\fontsize{9}{10}\selectfont
+  \put(23,-13.5){\makebox[164mm][l]{\textcolor{teal}{\bfseries OPEN-SOURCE GAME THEORY}\hfill\textcolor{muted}{\partnamehere}}}%
+  \put(23,-16.5){\textcolor{rulecol}{\rule{164mm}{.6pt}}}%
+  \put(23,-278.5){\textcolor{rulecol}{\rule{164mm}{.6pt}}}%
+  \put(23,-284.5){\makebox[164mm][l]{\color{muted}Research note\quad /\quad 17 December 2026\hfill\bfseries\thepage\enspace /\enspace 9}}%
+  \endgroup}
+\begin{document}\color{ink}
+\pdfbookmark[1]{CUPOD and DUPOC at adjacent budgets}{section1}
+\hd{CUPOD and DUPOC at adjacent budgets}
+Write the CUPOD action first. In the symmetric proof system \(T=\ct\) of Duclaux et al., equal budgets give \(\cd\) for every budget. What changes if CUPOD gets one extra symbol? The following bound narrows what an exception would require. The eventual outcome for this verifier remains open. Pages 5--6 show why the exact description of the checker matters even when it accepts the very same proofs.
+
+\subhd{A common finite-consistency statement}
+Write \(L(x)\) for binary length, with \(L(0)=0\), and \(\lambda_T(\varphi)\) for shortest proof length, taking \(+\infty\) if necessary. The box \(\Box_j\) refers to a \(T\)-proof of at most \(j\) symbols. Fix the authors' one-variable formula \texttt{conBelow} with both constants set to \(c\). Its instance at the binary numeral for \(n\) says
+\[
+ B_c(n) \ \equiv\ \forall j\,\big(j+c+cL(n)\le n\ \longrightarrow\ \neg\Box_j\bot\big).
+\]
+This specifies the syntax being measured. Replacing the displayed cutoff by a separately evaluated numeral could change the proof length.
+
+\lead{Theorem 1} There are fixed constants \(c,K\) such that, for every sufficiently large \(n\),
+\[
+ \out(\cu_{n+1},\du_n)\ne\cd
+ \quad\Longrightarrow\quad
+ \lambda_T(B_c(n))\le n+1+K L(n).
+ \tag{1}
+\]
+The same \(B_c(n)\) works with the two budgets exchanged. More generally, take \(0\le d\le n/4\), put \(r=\max\{2,L(d)\}\) and choose \emph{both} budgets in \([n,n+d]\). If either bot finds its target with a proof of length \(j\), then
+\[
+ \lambda_T(B_c(n))\le j+K\big[L(n)+r\log_2(r+2)\big].
+ \tag{2}
+\]
+Thus a single lower bound greater than \(n+d+K[L(n)+r\log_2(r+2)]\) forces \(\cd\) on the entire square of budget pairs. For every fixed \(A\), the overhead in (2) is \(O(\log n)\) when \(d\le(\log n)^A\).
+
+\subhd{What this improves}
+The repository already gets a linear-in-bit-length cost for a \emph{two-variable} formula with a cutoff depending on both budgets. Its subsequent reduction to the one-variable formula costs \(O(L(n)^2)\). Equation (1) makes that last cost linear even across a carry of arbitrary length. In particular, for this fixed \(c\), the hypothesis
+\[
+ \frac{\lambda_T(B_c(n))-n}{L(n)}\longrightarrow+\infty
+\]
+would suffice for every fixed additive gap. The implication (1) is unconditional. The displayed growth condition is unproved.
+
+\so{Background. Duclaux et al., \href{https://arxiv.org/abs/2611.33193}{\emph{Formalization, Transparency, and Collusion in Open-Source Game Theory}}, Theorem 3.7. The \lnk{docs/notes/TWO_BUDGETS.md}{two-budget notes}, \S\S5.2--5.4, and \lean{Outcome/NoShortConBand}{the formal reduction} give the comparison with earlier bounds. Links to the repository use revision \texttt{cd0c37b}.}
+\newpage
+\pdfbookmark[1]{How to prove a long binary carry cheaply}{section2}
+\hd{How to prove a long binary carry cheaply}
+In this calculus every node pays for its sequent, plus the indicated rule and witness costs. A fixed number of logical steps on sequents of length \(O(t)\) costs \(O(t)\). Explicit weakening lets us enlarge a proved sequent at its root. In particular, a cut can use a proof of a lemma \emph{once}, with multiple uses of that lemma as an assumption on the other branch.
+
+The numeral constructors are \(Z(x)=2x\) and \(U(x)=2x+1\), with \(2=1+1\). For positive \(x\), these literally append a zero or one to its binary numeral. Superscripts here denote iteration of terms. Consider
+\[
+ H_s=\forall x\,\forall y\ \big(x+1=y\ \longrightarrow\ U^s(x)+1=Z^s(y)\big).
+\]
+\lead{Carry lemma} \(H_s\) has a proof of length \(O(s+1)\). To prove \(H_{2t}\), work under \(H_t\) and \(x+1=y\). Use \(H_t\) first at \(x,y\), then at \(U^t(x),Z^t(y)\). The first conclusion is exactly the premise of the second. For \(H_{2t+1}\) append one application of \(H_1\). Discharge \(H_t\) by one cut. If \(p(s)\) denotes the cost of this construction, then
+\[
+ p(s)\le p(\lfloor s/2\rfloor)+O(s+1)=O(s+1).
+\]
+The fixed base cases are \(H_0,H_1\). Each intervening sequent has boundedly many formulas with bounded logical depth. The iterated terms contain just one occurrence of their input. This is why the two instantiations cost \(O(s+1)\), even with tree proofs and no sharing of proof objects.
+
+\lead{Consecutive numerals} For \(n\) ending in \(s\) ones, remove those ones. Unless all digits are ones, the remaining positive prefix \(p\) is even. The numeral for \(p+1\) is literally \(\bar p+1\). Instantiate \(H_s\) at \(\bar p,\overline{p+1}\). If \(n=2^L-1\), use \(H_{L-1}\) at \(1,2\). This proves
+\[
+ \bar n+1=\overline{n+1}\quad\text{in }O(L(n))\text{ symbols}.
+\]
+This is optimal in order since the conclusion alone contains \(\Omega(L(n))\) symbols. For example, the lemma handles the transition \(10101111\mapsto10110000\) using \(p=10\), \(s=4\). The prefix \(1010\) represents decimal ten. A proof of positivity of any positive numeral also costs \(O(L(n))\). Strip its trailing zeros and double the lemma \(\forall x\,(x>0\to Z^s(x)>0)\) in precisely the same way. The remaining numeral is \(1\) or \(2v+1\).
+
+\subhd{Why the adjacent result follows}
+The preceding two facts let \(T\) prove that each of the numerals for \(n,n+1\) lies between \(n\) and \(4n\) for \(n>0\), at cost \(O(L(n))\). Page 3 gives the uniform implication that converts those inequalities and either successful proof into \(B_c(n)\).
+
+\so{Proof conventions. See \lean{Agents/BinNumeral}{binary numerals}, \lean{Length/MetaLength}{the symbol count} and \lean{Box/CutV}{the cut construction}. The argument above counts ordinary sequent trees. A repeated lemma is available by contraction in the set-valued context.}
+
+\newpage
+\pdfbookmark[1]{One lower bound for a block of games}{section3}
+\hd{One lower bound for a block of games}
+\lead{Local comparison} For \(n\ge16\), \(0\le d\le n/4\), \(r=\max\{2,L(d)\}\) and any \(u\in[n,n+d]\), there are proofs of
+\[
+ \bar n\le\bar u,\qquad \bar u\le 4\bar n
+ \quad\text{of total length}\quad O\big(L(n)+r\log_2(r+2)\big).
+\]
+Here and throughout each statement with a numerical parameter in a proof means its canonical binary instance.
+
+For a bit word \(w\), let \(F_w(x)\) append its bits from left to right. For two words \(s,t\) of equal length \(h\), a known relation \(x<y\) stays strict between \(F_s(x),F_t(y)\). Starting with \(x=y\) gives the relation dictated by lexicographic comparison of \(s,t\). The corresponding universally quantified implication has a proof of cost \(O((h+1)\log_2(h+2))\).
+
+Indeed, split both words at the midpoint. Prove the relation for the first halves, then use that relation as input for the second halves. Use the second implication at the terms produced by the first halves. This is a constant-size logical derivation if terms are treated as slots, costing \(O(h+1)\) when fully written out. Cut in each child theorem once. The two child lengths sum to \(h\), so each level costs \(O(h)\) and there are \(O(\log(h+2))\) levels. The base cases are the fixed one-bit rules and the empty word.
+
+Write \(n=2^rp+s\), \(u=2^rq+t\), with \(s,t\) viewed as \(r\)-digit suffixes. Then \(p\ge1\), and \(q=p\) or \(q=p+1\). In the first case \(s\le t\). In the second case use the carry lemma on the prefixes. The word implication proves \(n\le u\). For \(u\le4n\), the prefix of \(4n\) with its last \(r\) bits removed has the form \(4p+e\), \(0\le e<4\), written by appending two bits to \(p\). It exceeds \(q\) by positivity of \(p\). Use strict comparison on the remaining suffixes. Only a constant number of steps write the long prefixes. The term obtained for \(4n\) is \(2(2\bar n)\), so the last conversion is a single instance of a fixed identity.
+
+\subhd{Proof of Theorem 1}
+Let \(G(a,b)\) be the target searched for by the agent of budget \(a\) against the other agent of budget \(b\). A proof for the opposite role can be transposed without cost. By \lean{Cells/DupocCupodReduction}{the authors' uniform implication} \texttt{tact\_qDC\_imp\_con2}, a proof of \(G(a,b)\) yields, for fixed \(C\),
+\[
+ \forall j\,\big(j+C(L(a)+L(b)+1)\le b\ \longrightarrow\ \neg\Box_j\bot\big).
+\]
+For \(n\le a,b\le4n\) we have \(L(a),L(b)\le L(n)+2\), so this implies \(B_{5C}(n)\). The whole implication with the comparisons as premises is one fixed theorem of \(T\). Instantiate at the three numerals, then cut in the comparisons and the given proof once each. This costs the original \(j\) plus the stated overhead. Enlarging \(K\) absorbs the constant \(r\) term when \(d=1\). \(\square\)
+\newpage
+\pdfbookmark[1]{What can arithmetic itself rule out?}{section4}
+\hd{What can arithmetic itself rule out?}
+There is a separate obstruction to proving a uniform claim about adjacent games \emph{inside the arithmetic used by the bots}. It applies even to a much weaker claim than eventual \(\cd\).
+
+Let \(P_n\) be the sentence that DUPOC defects, searched for by \(\cu_{n+1}\), and \(Q_n\) the sentence that CUPOD cooperates, searched for by \(\du_n\). Set
+\[
+ X_n=\Box_{n+1} P_n,\qquad Y_n=\Box_n Q_n,\qquad
+ E_n=\neg(X_n\land Y_n).
+\]
+These are arithmetic predicates of \(n\) about codes of \(T\)-proofs. Both searches succeeding would give \(\dcv\). Thus \(E_n\) rules out just this one outcome.
+
+\subhd{An exact equivalence for the original verifier}
+\lead{Proposition 2} With the verifier and its ordinary arithmetisation fixed, \(\PA\) proves the following equivalences.
+\[
+ \Con(T)\ \longleftrightarrow\ \forall n\,E_n
+ \ \longleftrightarrow\ \forall N\,\exists n>N\,E_n.
+ \tag{3}
+\]
+\lead{Proof} Interpret the two action constants in their standard order. Replacing them in a \(T\)-proof by their numerical values gives a PA proof of its arithmetic reading. The finitely many extra action axioms translate to fixed PA theorems. This syntactic transformation is formalised in PA.
+
+If \(X_n\) holds, that transformation gives a PA proof of the standard reading of \(P_n\), which PA proves equivalent to \(\neg Y_n\) by the evaluation rule for DUPOC. The uniform equivalence is instantiated at the numeral for \(n\). If \(Y_n\) also holds, a successful proof search has a concrete witness. Formalised \(\Sigma_1\)-completeness gives a PA proof of \(Y_n\) at that numeral. Combining both proofs and embedding PA in \(T\) gives a \(T\)-proof of contradiction. No bound on its length is needed.
+
+Conversely, if \(T\) has a contradiction proof of length \(b\), append an ex falso derivation of each target. Both lengths are at most \(b+O(L(n)+1)\), by the fixed templates and the \lean{Cells/ConReduction}{formal ex falso estimate}. PA proves that this fits within \(n\) for all sufficiently large \(n\). Thus \(\neg\Con(T)\) implies that both searches succeed eventually. This proves (3). \(\square\)
+
+\subhd{Scope}
+Assuming consistency, PA cannot prove that infinitely many adjacent games even avoid \(\dcv\). Otherwise it would prove \(\Con(T)\), hence its own consistency. This is a limitation on the proving theory. A stronger metatheory can rule out \(\dcv\) by soundness, as usual. The argument also works at equal budgets, so it does not distinguish the two cases by itself.
+
+\so{Logical inputs. The \lean{Theory/TheoryAct}{action theory} extends PA by interpreted constants. See \lean{Cells/DupocCupodRegimes}{the two searches}, \lean{Cells/DupocCupodReduction}{the guard instances and evaluation equations}, and \lean{Cells/ConReduction}{the ex falso transformation}. The argument uses standard formalised \(\Sigma_1\)-completeness and G\"odel's second incompleteness theorem.}
+
+\newpage
+\pdfbookmark[1]{Identical proof checks, different outcomes}{section5}
+\hd{Identical proof checks, different outcomes}
+The next result varies the \emph{description} of the proof checker in the sentences that the bots search for. The base proof calculus, the accepted proofs of every fixed sentence, and their lengths all stay the same. This separates a general issue about the game from the open question for the literal targets in the paper.
+
+\lead{Theorem 3} Fix the ordinary sound checker \(V\) of \(T\). Choose any function
+\[
+ f(p,q)\in\{\cd,\cc,\dd\}\qquad (p<q\le 2p)
+\]
+computable in polynomial time in the binary input length. There is a single implementation \(W\) of the checker and a symmetric arithmetic representation of the two search targets such that
+\[
+ \begin{aligned}
+ W(\pi,\varphi)&=V(\pi,\varphi)&&\text{for every standard proof code and sentence},\\
+ \out(\cu_q,\du_p)&=f(p,q)&&\text{for all sufficiently large }p<q\le2p,\\
+ \out(\cu_p,\du_p)&=\cd&&\text{for every }p.
+ \end{aligned}
+\]
+Proof length is unchanged. For example, one can have \(\dd\) at every large adjacent pair or alternate \(\cc\) and \(\dd\) according to the parity of \(p\). Reversing the budgets swaps \(\cc\) with \(\dd\) and fixes \(\cd\).
+
+\subhd{A symmetric representation}
+Use the same target \(G_z(a,b)\) for a searcher of either type at budget \(a\) facing the other type at budget \(b\). Each wants to prove that the other search fails. For CUPOD this means DUPOC defects. For DUPOC it means CUPOD cooperates. Write \(\Box^W_b\) for bounded search with checker \(W\). Construct a family \(W_z\) and a template satisfying
+\[
+ T\vdash G_z(a,b)\ \longleftrightarrow\
+       \neg\Box^{W_z}_b G_z(b,a).
+ \tag{4}
+\]
+The box refers to the code obtained by canonical numeral substitution. Here \(z\) is a cutoff fixed only after proving a uniform length bound.
+
+\lead{How the template refers to itself} Let \(W_{z,e}\) be the algorithm on page 6 using the code \(e\) of a template as syntactic data. Let \(D(x)\) insert the numeral of \(x\) into the first slot of the formula coded by \(x\). Form \(A(x,z,a,b)\) for the right side of (4) with \(e=D(x)\) both in the checker and in the instantiation of the swapped target. Set \(G=A(\ulcorner A\urcorner,z,a,b)\) and \(e=\ulcorner G\urcorner\). Then \(D(\ulcorner A\urcorner)=e\). Include literal parameter slots, such as redundant equalities, so distinct triples are recognisable. The checker only matches or constructs instances of a fixed template. It never has to evaluate their truth.
+
+\lead{Why equality of the two checkers is subtle} Take the constant \(\dd\) example. If PA could prove their agreement on every input, it could show that one particular sentence rejected unconditionally by \(W\) admits no \(T\)-proof. By ex falso that would imply \(\Con(T)\). The pointwise equality is proved externally.
+
+\so{Scope. Equation (4) changes the syntax of the goals from the authors' program-evaluation formula. The general sensitivity of fixed points to their representation is classical. See Halbach and Visser, \href{https://www.cambridge.org/core/journals/review-of-symbolic-logic/article/abs/selfreference-in-arithmetic-i/298653B1B1990B75F6C6D1AAA1572A5B}{\emph{Self-reference in arithmetic I}} (2014).}
+\newpage
+\pdfbookmark[1]{Why the altered checks never disagree}{section6}
+\hd{Why the altered checks never disagree}
+For each \(z\), the algorithm \(W_z\) normally returns \(V\)'s verdict. It has special instructions only on exact instances
+\[
+ P=G_z(q,p),\qquad Q=G_z(p,q),\qquad z\le p<q\le 2p.
+\]
+The search for \(P\) has budget \(q\). The search for \(Q\) has budget \(p\). Fix a code \(\pi_*\) of a short proof of \(\top\), and eventually take \(z\) larger than its cost. For \(f=\dd\), reject every candidate for \(Q\). For \(f=\cc\), reject every candidate for \(P\). For \(f=\cd\), keep \(V\)'s acceptances and allow two additional ways to accept.
+\[
+ \begin{array}{ll}
+ \text{accept }\pi_*\text{ for }P &\text{if }\Box_p^V Q,\\
+ \text{accept }\pi_*\text{ for }Q &\text{if }\Box_q^V P .
+ \end{array}
+\]
+These are finite searches using only the original checker. Thus the algorithm terminates independently of any soundness argument.
+
+\lead{The default case} If \(\Box_q^V P\), soundness makes \(P\) true. Yet \(W_z\) accepts \(\pi_*\) for \(Q\) within \(p\), making \(P\) false by (4). The other direction is identical. Hence both tests always fail, both bots default, and the checkers coincide here.
+
+\lead{The agreement cases} Suppose \(f=\dd\). From \(z\le p<q\le 2p\) and this label, \(T\) proves \(P\) simply by reading the unconditional rejection of \(Q\) in the code of \(W_z\). This is one uniform theorem with \(z,p,q\) as variables. The length of the resulting proof at the numerals is bounded by a fixed polynomial in \(L(q)+1\), uniformly for \(z\le p\). Indeed, numeral comparisons have quadratic cost in bit length, and label proofs have polynomial cost as explained below. The same bound holds for proving \(Q\) when \(f=\cc\).
+
+Choose \(z\) so large that the bound is below \(p\) whenever \(z\le p<q\le2p\). For \(\dd\), \(V\) now has a fitting proof of \(P\), which \(W_z\) also accepts. Thus \(Q\) is false, so by soundness \(V\) has no proof of \(Q\) of \emph{any} length. The rejections never change a verdict. The case \(\cc\) is symmetric. Elsewhere \(W_z\) agrees with \(V\) by definition. At equality, both searches are identical and success would contradict (4). \(\square\)
+
+\lead{Label proofs} Represent the fixed algorithm by a machine with finitely many binary stacks, each stored with a leading sentinel one. The initial two stacks use the leading ones of \(p,q\) as sentinels. The machine knows those digits. Push and pop are the numeral constructors and their inverses. Each transition follows by instantiating a fixed theorem about reachability at the configuration numerals, then cutting in the preceding reachability proof once. Bit tests use the literal numeral shape and positivity. Polynomially many steps on polynomial-size configurations therefore give polynomial-size proofs. Define the label by the output on halting. One may equip the machine with a polynomial clock.
+
+\so{Runtime. The extra tests above can be slow. For adjacent budgets and a base checker on strings charged by string length, they can be made efficient. On a candidate \(s\) for \(P\), also accept if \(|s|\le p\) and \(V(s,Q)\). On a candidate \(s\) for \(Q\), also accept if \(|s|\le p\) and \(V(t,P)\) for \(t=s\) or \(t\) obtained by appending one symbol. Every fitting base proof would then trigger acceptance of the opposite target, deleting its last symbol if needed. The same contradiction proves that the extra tests never succeed.}
+
+
+\newpage
+\pdfbookmark[1]{Two consequences of splitting bit strings}{section7}
+\hd{Two consequences of splitting bit strings}
+The splitting method improves the proof cost for a general \(h\)-bit input from \(O(h^2)\) to \(O(h\log h)\). This yields a version of Theorem 1 with an ordinary numerical cutoff and a separate, unconditional improvement for two bots of the same type.
+
+\subhd{Certifying bit length}
+\lead{Lemma 4} Given \(m>0\) with \(h=L(m)\), the fact \(L(\bar m)=\bar h\) has a \(T\)-proof of cost \(O(h\log_2(h+2))\). If \(m\) is a power of two, the cost is \(O(h)\). The letter \(L\) in proof formulas abbreviates the fixed graph of binary length.
+
+For a word \(w\) of length \(s\), use the universal lemma
+\[
+ \forall x\,\forall z\,
+ \big( L(x)=z\land z\ge1\ \longrightarrow\ L(F_w(x))=z+\bar s\big).
+ \tag{5}
+\]
+At a split \(w=uv\), first apply (5) for \(u\), then apply (5) for \(v\) at \(F_u(x),z+\overline{|u|}\). The arithmetic step uses associativity, positivity and the numerical addition \(\overline{|u|}+\overline{|v|}=\bar s\). Proofs of such additions cost a fixed polynomial in \(L(s)+1\), which is \(O(s+1)\). See the \lean{Assembly/NumeralCompare}{numeral lemmas} and the \lean{Cells/QuadLength}{length rules}. The other steps use a bounded number of sequents of length \(O(s+1)\). As before, cut each child lemma in once. Splitting into halves yields \(O((s+1)\log_2(s+2))\). Apply this to the bits following the leading one, starting at \(x=z=1\).
+
+For an all-zero suffix the two halves of even length are identical. Use one cut as in the carry lemma and append a final bit separately for odd lengths. This gives \(O(s+1)\). All the constructions are primitive recursive operations on syntax. PA can check their correctness and the bounds by induction on the word length, using the two fixed one-bit rules and composition. In particular, these proofs can be built internally for the bounded L\"ob argument on page 8.
+
+\subhd{An ordinary finite-consistency instance}
+For any two positive integers of at most \(h\) bits, their true comparison has a proof of cost \(O(h\log_2(h+2))\). For equal lengths, apply the word comparison starting from \(1,1\). For unequal lengths, certify both lengths and compare the two small numerals using the \lean{Cells/QuadCompare}{quadratic comparison rule}.
+
+Assume an exceptional outcome as in (1) and let \(0\le t\le n-c(1+L(n))\). Then the standard instance \(\neg\Box_{\bar t}\bot\) has a proof of length
+\[
+ n+O\big(L(n)\log_2(L(n)+2)\big).
+\]
+To see this, certify \(L(\bar n)=\overline{L(n)}\). Put \(v=c(1+L(n))\). Certify the value of \(v\) by small arithmetic, then prove \(\bar t+\bar v\le\bar n\) by the word addition argument on page 8. Instantiate \(B_c(n)\) and cut. This last step explains why (1) distinguishes the two forms of the cutoff.
+\newpage
+\pdfbookmark[1]{Addition and a self-play application}{section8}
+\hd{Addition and a self-play application}
+\lead{Word addition} For equal-length low words \(s,t,w\), let \(e,f\in\{0,1\}\) be the carry into the low end and out of the high end. If \([s]+[t]+e=[w]+2^{|w|} f\), where brackets denote values, use the implication
+\[
+  x+y+f=z\quad\longrightarrow\quad F_s(x)+F_t(y)+e=F_w(z).
+\]
+Universally close it. There are finitely many single-bit cases. Split a longer word in half, use the intermediate carry to connect the two implications, and cut each in once. This gives \(O(h\log_2(h+2))\) for \(h\) bits. One detail remains, since the canonical numeral for a short input omits its leading zeros.
+
+\lead{Canonical syntax} Split the three aligned strings at their at most three first-one positions. In a block before an input starts, keep that input identically \(0\), with hypothesis that its incoming prefix is \(0\). In a block where it starts, replace its first operation \(2\cdot0+1\) by the literal \(1\). These are fixed one-bit implications with the same carry rule. A zero prefix remains syntactically zero until its first one. Within any remaining block the balanced argument uses the active inputs and constant zeros in the inactive slots. Composing the bounded number of blocks proves \(\bar a+\bar b=\overline{a+b}\) in the claimed cost, including zero inputs. Compare the sum with \(\bar n\) to finish page 7.
+
+\subhd{Self-play under the original verifier}
+\lead{Proposition 5} For some fixed \(A\) and all sufficiently large \(k\le m\), put \(h=L(m)\). Two DUPOCs cooperate, and two CUPODs defect, whenever
+\[
+ A h L(h)\le k.
+\]
+If \(m\) is a power of two, \(Ah\le k\) suffices. The repository gives \(Ah^2\le k\) for a possibly different constant. For \(k\le h\) it gives the opposite behaviour, mutual defection by DUPOCs and mutual cooperation by CUPODs. The power-of-two bound therefore matches the latter scale up to a constant.
+
+\lead{Proof} Follow the \lean{Cells/SquareBudget}{four-guard construction} with window \(k\le m,\ A h L(h)\le k\). Let \(P_A(k)\) assert that for every \(m\) in the window, the two DUPOC cooperation targets and both transposes hold. Include \(h,L(h)\) and the products as universally quantified auxiliary values, with their defining graph facts as premises. Use a variable for \(A\) in the fixed formula before specialising it. A proof of \(P_A(k)\) of length at most \(k/2\) gives each target proof at cost at most \(k/2+S h L(h)\), with \(S\) independent of \(A\) once \(k\) is sufficiently large for this fixed \(A\). Page 9 gives the cost check and the L\"ob step.
+
+\newpage
+\pdfbookmark[1]{The uniform proof-length estimate}{section9}
+\hd{The uniform proof-length estimate}
+\lead{Checking the window} The two full-size comparisons \(k\le m\) and \(AhL(h)\le k\) cost \(O(h L(h))\) by page 7. So does certifying \(L(m)=h\). All other arithmetic uses numbers of bit length \(O(L(h))\) once \(A\le h\). Indeed \(AhL(h)\le h^3\) and all intermediate products are no larger. Thus the existing polynomial-cost arithmetic proofs for the small numbers cost \(O(h)\) in total. A bounded number of quantifier instantiations and cuts on the fixed formula costs \(O(h)\) beyond the supplied proof. These estimates are uniform in \(A\) because the instances write its numeral as data at a bounded number of positions. Choose \(A>2S\) after obtaining the constant \(S\).
+
+For the power-of-two version use the window \(k\le m,\ Ah\le k,\ m=2^{h-1}\). The latter condition can be expressed by a fixed power-of-two predicate together with the length fact. Prove that a run of \(s\) doublings preserves the power-of-two predicate using the one-cut doubling argument from page 2. Starting at \(1\) costs \(O(h)\). For \(k\le m\), if the bit lengths agree then \(k=m\) and reflexivity suffices. Otherwise compare \(L(k)<h\) and use the length facts. The length of \(k\) and the comparison \(Ah\le k\) can be certified with cost \(O((L(k)+1)^2)\) by the old results, since \(Ah\le k\). Thus each target costs at most
+\[
+ k/2+S'\big(h+(L(k)+1)^2\big).
+\]
+Take \(A>4S'\) and then \(k\) large enough that the last quadratic term including its coefficient is less than \(k/4\). A larger common \(A\) works in both versions.
+
+\subhd{Closing the argument}
+In either case the four proofs fit the smaller budget. In each of the two interpretations of the action constants they make both DUPOCs find their cooperation targets and the two transposed CUPODs find their defection targets. Hence \(P_A(k)\) holds in both readings. This is precisely the premise of \lean{Assembly/FamilyPoly}{\texttt{family\_found\_on}} with half the budget available, restricted to large \(k\). The restriction is admissible because every polynomial in \(L(k)\) eventually fits below \(k/2\).
+
+The constructions used in that premise work in every model of PA. The recursion applies to codes of words, formulas and derivations. At each split the parent derivation is built from the two smaller ones by fixed sequent rules. The bound follows by summing the linear work per level over at most \(1+L(h)\) levels, or by a geometric sum when the same half is cut in once. These are inductions available in PA. The family theorem supplies the required proof of \(P_A(k)\) of length at most \(k/2\) for all large standard \(k\). Instantiation proves the two self-play claims. \(\square\)
+
+\so{Checks and limitations. The existing \lean{Cells/DupocSquareBudget}{self-play theorem} and \lean{Cells/DupocRegimes}{small-budget bound} are formalised. The refinements in this note are paper arguments, with no new Lean verification or independent review. The literature and repository checks do not establish priority. No unconditional eventual answer for adjacent mixed play is claimed.}
+\end{document}
